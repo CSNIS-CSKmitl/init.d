@@ -115,6 +115,26 @@ function buildVmNet0(network: string): string {
   return `virtio,${value}`;
 }
 
+export function resolveVmNet0(currentNet0: string, network: string): string {
+  const value = network.trim();
+  if (!value.includes("=")) {
+    return applyBridgeAndVlanToNet0(currentNet0, "vm", value, "15");
+  }
+  if (/^(?:virtio|e1000|e1000e|rtl8139|vmxnet3)(?:=|,|$)/.test(value)) {
+    return value;
+  }
+  const parsed = parseProxmoxNet0(value);
+  if (parsed.bridge) {
+    return applyBridgeAndVlanToNet0(
+      currentNet0,
+      "vm",
+      parsed.bridge,
+      parsed.vlanTag,
+    );
+  }
+  return buildVmNet0(value);
+}
+
 /**
  * Monitors and waits for an asynchronous Proxmox VE task to finish executing.
  *
@@ -376,37 +396,6 @@ export const createVM = async (
       node: baseNode,
       id,
     });
-    const configResponse = await proxmox.nodes
-      .$(baseNode)
-      .qemu.$(id)
-      .config.$put({
-        cores: detail.cores,
-        memory: String(detail.memory * 1024),
-        net0: buildVmNet0(network),
-        scsihw: "virtio-scsi-pci",
-        bios: "ovmf",
-        ostype: "l26",
-        boot: "order=scsi0",
-        ciuser: "ubuntu",
-        cipassword: "ubuntu",
-        ipconfig0: "ip=dhcp",
-      });
-
-    if (onProgress) await onProgress("Regenerating cloud-init image...");
-    console.log("Regenerating cloud-init image for VM", id);
-    const regenResponse = (await proxmox.nodes
-      .$(baseNode)
-      .qemu.$(id)
-      .cloudinit.$put()) as any;
-    if (
-      typeof regenResponse === "string" &&
-      regenResponse.startsWith("UPID:")
-    ) {
-      await waitForTask(baseNode, regenResponse);
-    }
-
-    if (onProgress) await onProgress("Removing cloud-init drive...");
-    console.log("Removing cloud-init drive for VM", id);
     const currentConfig = (await proxmox.nodes
       .$(baseNode)
       .qemu.$(id)
@@ -417,12 +406,41 @@ export const createVM = async (
         /^(ide|scsi|sata|virtio)\d+$/.test(key) && val.includes("cloudinit")
       );
     });
-
-    if (cloudInitDriveKeys.length === 0 && currentConfig.ide2) {
-      cloudInitDriveKeys.push("ide2");
+    const nextNet0 = resolveVmNet0(String(currentConfig.net0 || ""), network);
+    const vmConfigPatch: Record<string, any> = {
+      cores: detail.cores,
+      memory: String(detail.memory * 1024),
+      net0: nextNet0,
+      scsihw: "virtio-scsi-pci",
+      bios: "ovmf",
+      ostype: "l26",
+      boot: "order=scsi0",
+    };
+    if (cloudInitDriveKeys.length > 0) {
+      vmConfigPatch.ciuser = "ubuntu";
+      vmConfigPatch.cipassword = "ubuntu";
     }
+    if (currentConfig.ipconfig0 !== undefined) {
+      // IP is configured via Netplan inside the template; strip any inherited cloud-init ipconfig0.
+      vmConfigPatch.delete = "ipconfig0";
+    }
+    await proxmox.nodes.$(baseNode).qemu.$(id).config.$put(vmConfigPatch);
 
     if (cloudInitDriveKeys.length > 0) {
+      if (onProgress) await onProgress("Regenerating cloud-init image...");
+      console.log("Regenerating cloud-init image for VM", id);
+      const regenResponse = (await proxmox.nodes
+        .$(baseNode)
+        .qemu.$(id)
+        .cloudinit.$put()) as any;
+      if (
+        typeof regenResponse === "string" &&
+        regenResponse.startsWith("UPID:")
+      ) {
+        await waitForTask(baseNode, regenResponse);
+      }
+
+      if (onProgress) await onProgress("Removing cloud-init drive...");
       console.log(
         `Deleting cloud-init drive(s): ${cloudInitDriveKeys.join(", ")} on VM ${id}`,
       );
