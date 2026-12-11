@@ -439,7 +439,113 @@ export const createVM = async (
       ) {
         await waitForTask(baseNode, regenResponse);
       }
+    }
 
+    // Resize before first boot when staying on baseNode so cloud-init growpart
+    // expands the filesystem during the initial boot; for cross-node deploys,
+    // resize after migration to keep the transferred disk small.
+    if (!needsMigration && detail.specs?.disk && detail.specs.disk > 4) {
+      if (onProgress)
+        await onProgress(
+          `Resizing VM disk to ${detail.specs.disk}G on ${baseNode}...`,
+        );
+      console.log(`Resizing VM disk to ${detail.specs.disk}G on ${baseNode}`);
+      const resizeResponse = await proxmox.nodes
+        .$(baseNode)
+        .qemu.$(id)
+        .resize.$put({
+          disk: "scsi0",
+          size: `+${detail.specs.disk - 4}G`,
+        });
+      await waitForTask(baseNode, resizeResponse);
+      console.log("Resize response:", resizeResponse);
+    }
+
+    // Boot once on baseNode while cloud-init drive is still attached so first-boot
+    // tasks (SSH host keys, user setup) and Netplan DHCP run together.
+    if (onProgress)
+      await onProgress("Starting VM for initial setup and IP allocation...");
+    console.log(`Starting VM ${id} on ${baseNode} for first boot`);
+    const startTask = await proxmox.nodes
+      .$(baseNode)
+      .qemu.$(id)
+      .status.start.$post();
+    await waitForTask(baseNode, startTask);
+
+    console.log("Get VM IP address");
+    if (onProgress)
+      await onProgress("Retrieving IP address from QEMU Guest Agent...");
+    await new Promise((resolve) => setTimeout(resolve, 30000));
+
+    let ipAddress = "";
+    for (let attempt = 0; attempt < 5; attempt++) {
+      ipAddress = await proxmox.nodes
+        .$(baseNode)
+        .qemu.$(id)
+        .agent["network-get-interfaces"].$get()
+        .then((res: any) => {
+          let ip = "";
+          if (Array.isArray(res?.result)) {
+            for (const iface of res.result) {
+              if (iface.name === "lo") continue;
+              const ipv4Obj = iface["ip-addresses"]?.find(
+                (a: any) => a["ip-address-type"] === "ipv4",
+              );
+              if (ipv4Obj?.["ip-address"]) {
+                ip = ipv4Obj["ip-address"];
+                break;
+              }
+            }
+          }
+          if (!ip && res?.result?.[1]?.["ip-addresses"]?.[0]?.["ip-address"]) {
+            ip = res.result[1]["ip-addresses"][0]["ip-address"];
+          }
+          return ip;
+        })
+        .catch((err: any) => {
+          if (attempt === 4) {
+            console.error("Failed to retrieve VM IP address from agent:", err);
+          }
+          return "";
+        });
+      if (ipAddress) break;
+      if (attempt < 4) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+    }
+    console.log("Retrieved IP address:", ipAddress);
+
+    if (ipAddress && pb && recordId) {
+      try {
+        await updateInfraIpSafely(pb, recordId, ipAddress);
+        console.log(
+          `Updated PocketBase record ${recordId} with IP: ${ipAddress}`,
+        );
+      } catch (pbErr) {
+        console.error("Failed to update PocketBase with IP address:", pbErr);
+      }
+    }
+
+    if (onProgress) await onProgress("Shutting down VM after initial setup...");
+    try {
+      const shutdownTask = await proxmox.nodes
+        .$(baseNode)
+        .qemu.$(id)
+        .status.shutdown.$post();
+      await waitForTask(baseNode, shutdownTask);
+    } catch (shutdownErr) {
+      console.warn(
+        `Graceful shutdown failed for VM ${id} on ${baseNode}, forcing stop:`,
+        shutdownErr,
+      );
+      const stopTask = await proxmox.nodes
+        .$(baseNode)
+        .qemu.$(id)
+        .status.stop.$post();
+      await waitForTask(baseNode, stopTask);
+    }
+
+    if (cloudInitDriveKeys.length > 0) {
       if (onProgress) await onProgress("Removing cloud-init drive...");
       console.log(
         `Deleting cloud-init drive(s): ${cloudInitDriveKeys.join(", ")} on VM ${id}`,
@@ -489,18 +595,10 @@ export const createVM = async (
       }
     }
 
-    let ipAddress = "";
     if (needsMigration) {
-      if (onProgress) await onProgress("Starting VM for online migration...");
-      console.log("Starting VM on baseNode for online migration");
-      await proxmox.nodes.$(baseNode).qemu.$(id).status.start.$post();
-
-      // Wait a few seconds for the VM process to initialize
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-
       if (onProgress)
-        await onProgress(`Migrating VM online to target node ${node}...`);
-      console.log(`Migrating VM ${id} online from ${baseNode} to ${node}`);
+        await onProgress(`Migrating VM to target node ${node}...`);
+      console.log(`Migrating VM ${id} offline from ${baseNode} to ${node}`);
       const migrateResponse = await proxmox.nodes
         .$(baseNode)
         .qemu.$(id)
@@ -508,91 +606,27 @@ export const createVM = async (
           target: node,
           targetstorage: disk,
           "with-local-disks": 1,
-          online: 1,
-          "with-conntrack-state": 1,
         } as any);
       await waitForTask(baseNode, migrateResponse);
       console.log("Migration response:", migrateResponse);
-    }
 
-    // Resize only after a cross-node migration. This keeps the migration
-    // small and ensures the requested disk is expanded on the final
-    // target storage instead of the template node.
-    if (detail.specs?.disk && detail.specs.disk > 4) {
-      const resizeNode = needsMigration ? node : baseNode;
-      if (onProgress)
-        await onProgress(
-          `Resizing VM disk to ${detail.specs.disk}G on ${resizeNode}...`,
-        );
-      console.log(`Resizing VM disk to ${detail.specs.disk}G on ${resizeNode}`);
-      const resizeResponse = await proxmox.nodes
-        .$(resizeNode)
-        .qemu.$(id)
-        .resize.$put({
-          disk: "scsi0",
-          size: `+${detail.specs.disk - 4}G`,
-        });
-      await waitForTask(resizeNode, resizeResponse);
-      console.log("Resize response:", resizeResponse);
-    }
-
-    // Restart Virtual machine to ensure it not used IP from template
-    if (onProgress)
-      await onProgress("Restarting VM to ensure fresh IP allocation...");
-    const stopTask = await proxmox.nodes.$(node).qemu.$(id).status.stop.$post();
-    await waitForTask(node, stopTask);
-    const startTask = await proxmox.nodes
-      .$(node)
-      .qemu.$(id)
-      .status.start.$post();
-    await waitForTask(node, startTask);
-
-    console.log("Get VM IP address");
-    if (onProgress)
-      await onProgress("Retrieving IP address from QEMU Guest Agent...");
-    await new Promise((resolve) => setTimeout(resolve, 30000)); // Wait a few seconds for DHCP to allocate an IP
-    ipAddress = await proxmox.nodes
-      .$(node)
-      .qemu.$(id)
-      .agent["network-get-interfaces"].$get()
-      .then((res: any) => {
-        let ip = "";
-        if (Array.isArray(res?.result)) {
-          for (const iface of res.result) {
-            if (iface.name === "lo") continue;
-            const ipv4Obj = iface["ip-addresses"]?.find(
-              (a: any) => a["ip-address-type"] === "ipv4",
-            );
-            if (ipv4Obj?.["ip-address"]) {
-              ip = ipv4Obj["ip-address"];
-              break;
-            }
-          }
-        }
-        if (!ip && res?.result?.[1]?.["ip-addresses"]?.[0]?.["ip-address"]) {
-          ip = res.result[1]["ip-addresses"][0]["ip-address"];
-        }
-        return ip;
-      })
-      .catch((err: any) => {
-        console.error("Failed to retrieve VM IP address from agent:", err);
-        return "";
-      });
-    console.log("Retrieved IP address:", ipAddress);
-
-    if (ipAddress && pb && recordId) {
-      try {
-        await updateInfraIpSafely(pb, recordId, ipAddress);
-        console.log(
-          `Updated PocketBase record ${recordId} with IP: ${ipAddress}`,
-        );
-      } catch (pbErr) {
-        console.error("Failed to update PocketBase with IP address:", pbErr);
+      if (detail.specs?.disk && detail.specs.disk > 4) {
+        if (onProgress)
+          await onProgress(
+            `Resizing VM disk to ${detail.specs.disk}G on ${node}...`,
+          );
+        console.log(`Resizing VM disk to ${detail.specs.disk}G on ${node}`);
+        const resizeResponse = await proxmox.nodes
+          .$(node)
+          .qemu.$(id)
+          .resize.$put({
+            disk: "scsi0",
+            size: `+${detail.specs.disk - 4}G`,
+          });
+        await waitForTask(node, resizeResponse);
+        console.log("Resize response:", resizeResponse);
       }
     }
-
-    if (onProgress) await onProgress("Shutting down VM on destination node...");
-    await proxmox.nodes.$(node).qemu.$(id).status.shutdown.$post();
 
     return { message: "VM created successfully", ipAddress };
   } catch (error) {
