@@ -1,4 +1,5 @@
 import type { PublicAnnouncement } from "$lib/announcements";
+import { extractErrorMessage } from "$lib/error";
 export class AnnouncementFeed {
   items = $state<PublicAnnouncement[]>([]);
   selected = $state<PublicAnnouncement | null>(null);
@@ -26,7 +27,10 @@ export class AnnouncementFeed {
         signal: this.controller.signal,
         cache: "no-store",
       });
-      if (!response.ok) throw new Error("Announcements unavailable");
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        throw new Error(extractErrorMessage(errData, "Announcements unavailable"));
+      }
       const result = (await response.json()) as {
         items: PublicAnnouncement[];
         configured: boolean;

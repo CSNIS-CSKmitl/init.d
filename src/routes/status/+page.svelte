@@ -4,8 +4,8 @@
 	import type { LeaseInstance } from '$lib/types';
 	import { untrack, onMount } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
-	import StatusList from '$lib/components/status/StatusList.svelte';
-	import DiscordQrModal from '$lib/components/DiscordQrModal.svelte';
+	import { StatusList } from '$lib/components/status';
+	import { DiscordQrModal } from '$lib/components/layout';
 	import { Button } from '$lib/components/ui/button';
 	import { page } from '$app/state';
 	import { MessageSquare } from '@lucide/svelte';

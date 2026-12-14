@@ -3,6 +3,7 @@
 	import { enhance } from "$app/forms";
 	import { pbBrowser } from "$lib/pb/client";
 	import { toast } from "$lib/toast";
+	import { extractErrorInfo, extractErrorMessage } from "$lib/error";
 	import type { ActionData } from "./$types";
 	import { Button } from "$lib/components/ui/button";
 	import { Input } from "$lib/components/ui/input";
@@ -19,7 +20,7 @@
 
 	$effect(() => {
 		if (form?.error) {
-			toast.error(form.error);
+			toast.error(extractErrorMessage(form.error, "ไม่สามารถเข้าสู่ระบบได้"));
 		}
 	});
 
@@ -46,8 +47,9 @@
 				}),
 			});
 			if (!res.ok) {
-				const result = await res.json().catch(() => null);
-				throw new Error(result?.error || "KMITL IAM sign-in failed.");
+				const payload = await res.json().catch(() => null);
+				const info = extractErrorInfo(payload, "KMITL IAM sign-in failed.");
+				throw new Error(info.requestId ? `${info.message} (${info.requestId})` : info.message);
 			}
 			toast.success("เข้าสู่ระบบสำเร็จ");
 			// Hard reload so every layout/page load re-runs on the
@@ -167,7 +169,7 @@
 			{#if form?.error}
 				<Alert.Root variant="destructive">
 					<AlertCircle />
-					<Alert.Description>{form.error}</Alert.Description>
+					<Alert.Description>{extractErrorMessage(form.error, "ไม่สามารถเข้าสู่ระบบได้")}</Alert.Description>
 				</Alert.Root>
 			{/if}
 

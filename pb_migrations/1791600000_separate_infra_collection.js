@@ -66,7 +66,9 @@ migrate(
           "instance = {:id}",
           { id: rec.id },
         );
-      } catch (_) {}
+      } catch (err) {
+        console.warn("[pb_migrations] instance_infra lookup skipped for", rec.id, err);
+      }
 
       if (!existingInfra) {
         const infraRec = new Record(infra);

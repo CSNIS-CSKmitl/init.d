@@ -1,10 +1,16 @@
-import { json, error } from "@sveltejs/kit";
+import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { getProxmoxClusterNodes, getProxmoxNodeStorage } from "$lib/proxmox";
+import { jsonErrorResponse } from "$lib/server/error";
 
-export const GET: RequestHandler = async ({ url, locals }) => {
+export const GET: RequestHandler = async (event) => {
+  const { url, locals } = event;
   if (!locals.user || locals.user.role !== "admin") {
-    throw error(403, "Admin access required.");
+    return jsonErrorResponse(event, {
+      status: 403,
+      code: "FORBIDDEN",
+      message: "Admin access required.",
+    });
   }
 
   const nodeParam = url.searchParams.get("node");
@@ -34,11 +40,13 @@ export const GET: RequestHandler = async ({ url, locals }) => {
     }
 
     return json(result);
-  } catch (e: any) {
-    console.error("Proxmox storage API error:", e?.message || e);
-    return json(
-      { error: e?.message || "Failed to fetch Proxmox storage information" },
-      { status: 502 },
-    );
+  } catch (e: unknown) {
+    return jsonErrorResponse(event, {
+      status: 502,
+      code: "PROXMOX_STORAGE_ERROR",
+      message: "Failed to fetch Proxmox storage information.",
+      error: e,
+      logContext: "Proxmox storage API error",
+    });
   }
 };

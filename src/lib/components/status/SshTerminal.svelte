@@ -7,7 +7,6 @@
 	import { Input } from "$lib/components/ui/input";
 	import { Textarea } from "$lib/components/ui/textarea";
 	import { Button } from "$lib/components/ui/button";
-	import { Spinner } from "$lib/components/ui/spinner";
 	import "@xterm/xterm/css/xterm.css";
 
 	let {
@@ -335,20 +334,17 @@
 	{/if}
 
 	{#if status === "connecting"}
-		<div class="m-auto flex flex-col items-center gap-3 p-8 text-center">
-			<Spinner class="size-8 text-primary" />
-			<p class="animate-pulse font-mono text-xs uppercase tracking-widest text-foreground/70">
-				// Connecting to target SSH server...
-			</p>
-			<p class="max-w-xs truncate text-[10px] text-muted-foreground">
-				{username}@{host}:{port}
-			</p>
+		<div role="status" aria-label="กำลังเชื่อมต่อ SSH" class="m-auto w-full max-w-xl space-y-3 p-8 animate-pulse">
+			<div class="h-4 w-56 rounded bg-muted"></div>
+			<div class="h-3.5 w-full rounded bg-muted/70"></div>
+			<div class="h-3.5 w-4/5 rounded bg-muted/60"></div>
+			<div class="h-3 w-40 rounded bg-muted/50"></div>
 		</div>
 	{/if}
 
 	<div
 		bind:this={terminalContainer}
-		class="h-full w-full bg-zinc-950 p-1"
+		class="h-full w-full bg-background p-1"
 		class:hidden={status !== "connected"}
 	></div>
 </div>

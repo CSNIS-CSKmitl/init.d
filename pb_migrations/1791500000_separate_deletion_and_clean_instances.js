@@ -74,7 +74,9 @@ migrate(
           { id: rec.id },
         );
         if (found) alreadyExists = true;
-      } catch (_) {}
+      } catch (err) {
+        console.warn("[pb_migrations] deletion history lookup skipped for", rec.id, err);
+      }
 
       if (!alreadyExists) {
         const dRec = new Record(deletions);

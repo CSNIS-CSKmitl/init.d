@@ -1,11 +1,12 @@
 // SvelteKit server hook — runs on every request.
 // Resolves the authenticated `users` record into `event.locals.user`.
 
-import type { Handle, ServerInit } from "@sveltejs/kit";
+import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit";
 import { building, dev } from "$app/environment";
 import { startProvisioningRecovery } from "$lib/proxmox";
 import { startNightlyIpRefresh } from "$lib/server/nightly-ip-refresh";
 import { createPb } from "$lib/pb/server";
+import { createHandleError, generateRequestId } from "$lib/server/error";
 import type { UserRole } from "$lib/types";
 import {
   isDocumentRequest,
@@ -28,7 +29,17 @@ function resolveEmail(record: any): string {
   return "unknown@cskmitl.internal";
 }
 
+function resolveRequestId(headerValue: string | null): string {
+  const trimmed = headerValue?.trim();
+  if (trimmed && /^[a-zA-Z0-9_-]{8,64}$/.test(trimmed)) {
+    return trimmed;
+  }
+  return generateRequestId();
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
+  const requestId = resolveRequestId(event.request.headers.get("x-request-id"));
+  event.locals.requestId = requestId;
   event.locals.pb = createPb(event);
 
   const pb = event.locals.pb;
@@ -53,7 +64,11 @@ export const handle: Handle = async ({ event, resolve }) => {
         roles: getUserRoles(full),
         isAdmin: isAdm,
       };
-    } catch {
+    } catch (err) {
+      console.warn("[hooks] Failed to refresh PocketBase session:", {
+        requestId,
+        error: err instanceof Error ? err.message : err,
+      });
       pb.authStore.clear();
       event.locals.user = null;
     }
@@ -64,5 +79,18 @@ export const handle: Handle = async ({ event, resolve }) => {
   const response = await resolve(event);
   if (isDocumentRequest(event))
     void writeServiceAccessLog(event, response.status);
-  return response;
+  try {
+    response.headers.set("x-request-id", requestId);
+    return response;
+  } catch {
+    const headers = new Headers(response.headers);
+    headers.set("x-request-id", requestId);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
 };
+
+export const handleError: HandleServerError = createHandleError("init.d");

@@ -54,7 +54,10 @@ export async function writeServiceAccessLog(
       action: "page_view",
       status_code: statusCode,
       user_agent: clean(event.request.headers.get("user-agent"), 512),
-      request_id: clean(event.request.headers.get("x-request-id"), 128),
+      request_id: clean(
+        event.locals.requestId ?? event.request.headers.get("x-request-id"),
+        128,
+      ),
       metadata: {
         ip_version: sourceIp.includes(":") ? 6 : sourceIp ? 4 : null,
       },

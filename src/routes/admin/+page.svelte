@@ -5,8 +5,8 @@
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { toast } from '$lib/toast';
-	import AdminStats from '$lib/components/admin/AdminStats.svelte';
-	import AdminQueueTable from '$lib/components/admin/AdminQueueTable.svelte';
+	import { extractErrorMessage } from '$lib/error';
+	import { AdminStats, AdminQueueTable } from '$lib/components/admin';
 	import { Badge } from '$lib/components/ui/badge';
 	import {
 		computeAdminStats,
@@ -49,7 +49,11 @@
 
 	async function fetchProvisionStatus() {
 		const res = await fetch('/api/provision-status');
-		if (!res.ok) return null;
+		if (!res.ok) {
+			const errData = await res.json().catch(() => null);
+			console.warn('Provision status unavailable:', extractErrorMessage(errData, `HTTP ${res.status}`));
+			return null;
+		}
 		return (await res.json()) as Record<string, { status: string; error?: string; taskState?: string }>;
 	}
 

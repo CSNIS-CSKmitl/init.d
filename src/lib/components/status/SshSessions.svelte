@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SshTerminal from '$lib/components/status/SshTerminal.svelte';
+	import SshTerminal from './SshTerminal.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Plus, X } from '@lucide/svelte';
 

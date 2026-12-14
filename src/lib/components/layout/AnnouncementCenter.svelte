@@ -3,7 +3,6 @@
   import * as Dialog from '$lib/components/ui/dialog';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
-  import { Spinner } from '$lib/components/ui/spinner';
   import { Megaphone, ExternalLink, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { AnnouncementFeed } from '$lib/announcement-feed.svelte';
   import { announcementPriorityLabels, announcementLink } from '$lib/announcements';
@@ -22,10 +21,20 @@
   <Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
     <Dialog.Header>
       <div class="mb-2 flex items-center gap-2"><Megaphone aria-hidden="true" class="size-5 text-primary" /><Badge variant={feed.selected?.priority === 'emergency' ? 'destructive' : 'secondary'}>{feed.selected ? announcementPriorityLabels[feed.selected.priority] : 'ประกาศ'}</Badge></div>
-      <Dialog.Title>{feed.selected?.title || (feed.loaded ? 'ยังไม่มีประกาศในขณะนี้' : 'กำลังโหลดประกาศ')}</Dialog.Title>
-      <Dialog.Description class="whitespace-pre-wrap break-words leading-relaxed">{feed.selected?.body || (feed.loaded ? 'ประกาศใหม่จะแสดงเมื่อเผยแพร่จากศูนย์ประกาศกลาง' : 'กรุณารอสักครู่')}</Dialog.Description>
+      <Dialog.Title>{feed.selected?.title || (feed.loaded ? 'ยังไม่มีประกาศในขณะนี้' : 'ประกาศจากระบบ')}</Dialog.Title>
+      {#if feed.loaded}
+        <Dialog.Description class="whitespace-pre-wrap break-words leading-relaxed">{feed.selected?.body || 'ประกาศใหม่จะแสดงเมื่อเผยแพร่จากศูนย์ประกาศกลาง'}</Dialog.Description>
+      {:else}
+        <Dialog.Description class="sr-only">กำลังโหลดประกาศ</Dialog.Description>
+      {/if}
     </Dialog.Header>
-    {#if !feed.loaded}<Spinner class="mx-auto" />{/if}
+    {#if !feed.loaded}
+      <div role="status" aria-label="กำลังโหลดประกาศ" class="space-y-2.5 py-2 animate-pulse">
+        <div class="h-4 w-3/4 rounded bg-muted"></div>
+        <div class="h-3.5 w-full rounded bg-muted/80"></div>
+        <div class="h-3.5 w-5/6 rounded bg-muted/70"></div>
+      </div>
+    {/if}
     {#if feed.selected}
       {#if announcementLink(feed.selected.link_url)}<Button href={announcementLink(feed.selected.link_url)} target="_blank" rel="noopener noreferrer" class="min-h-11 w-full">{feed.selected.link_label || 'เปิดลิงก์'}<ExternalLink aria-hidden="true" data-icon="inline-end" /></Button>{/if}
       {#if announcementLink(feed.selected.source_url)}<Button href={announcementLink(feed.selected.source_url)} target="_blank" rel="noopener noreferrer" variant="outline" class="min-h-11 w-full">อ่านประกาศต้นฉบับ<ExternalLink aria-hidden="true" data-icon="inline-end" /></Button>{/if}

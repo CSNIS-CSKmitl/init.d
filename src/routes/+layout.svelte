@@ -1,13 +1,12 @@
 <script lang="ts">
 	import '../app.css';
 	import { version } from '$app/environment';
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { fly } from 'svelte/transition';
 	import favicon from '$lib/assets/favicon.svg';
-	import Navbar from '$lib/components/Navbar.svelte';
-	import WhatsNewDialog from '$lib/components/WhatsNewDialog.svelte';
-	import AnnouncementCenter from '$lib/components/AnnouncementCenter.svelte';
-	import LegalConsent from '$lib/components/LegalConsent.svelte';
+	import { Navbar, WhatsNewDialog, AnnouncementCenter } from '$lib/components/layout';
+	import { LegalConsent } from '$lib/components/legal';
 	import { ModeWatcher } from 'mode-watcher';
 	import { toasts, dismissToast } from '$lib/toast';
 	import { CheckCircle2, AlertCircle, Info, X } from '@lucide/svelte';
@@ -28,6 +27,19 @@
 		if (typeof localStorage !== 'undefined') {
 			legalAccepted = localStorage.getItem(`initd:legal-consent:v1:${data.user.id}`) === 'accepted';
 		}
+	});
+
+	onNavigate((navigation) => {
+		if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return;
+		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
 	});
 </script>
 

@@ -1,5 +1,5 @@
 <script>
-  import { siteName, legalDocuments } from '../legal/content.js';
+  import { siteName, legalDocuments } from '$lib/legal/content.js';
 
   let { kind = 'privacy' } = $props();
   let document = $derived(legalDocuments[kind === 'terms' ? 'terms' : 'privacy']);
@@ -59,13 +59,13 @@
   .legal-site, .legal-updated { font-size: 0.875rem; }
   .legal-document h1 { margin: 0.5rem 0 0.75rem; font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.45; font-weight: 700; }
   .legal-intro { margin-top: 1.5rem !important; }
-  .legal-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 2rem 0; padding: 0.75rem 0; border-block: 1px solid var(--border, var(--color-strong-app, #d9dedb)); }
+  .legal-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 2rem 0; padding: 0.75rem 0; border-block: 1px solid var(--border); }
   .legal-tabs a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.95rem; }
   .legal-tabs a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
   .legal-document section { margin-top: 1.75rem; }
   .legal-document h2 { margin-bottom: 0.65rem; font-size: 1.125rem; line-height: 1.65; font-weight: 600; }
   .legal-document section p + p { margin-top: 0.75rem; }
-  .legal-contact { margin-top: 2.5rem; padding: 1.25rem; border: 1px solid var(--border, var(--color-strong-app, #d9dedb)); border-radius: 0.75rem; font-size: 0.95rem; }
+  .legal-contact { margin-top: 2.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 0.75rem; font-size: 0.95rem; }
   .legal-contact p + p { margin-top: 0.5rem; }
 </style>
 

@@ -2,19 +2,34 @@ import { json } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
 import { loadAnnouncements } from "$lib/server/announcements";
 import { adminPb } from "$lib/server/instance-owners";
+import { jsonErrorResponse } from "$lib/server/error";
 import type { RequestHandler } from "./$types";
-export const GET: RequestHandler = async ({ locals }) => {
+
+export const GET: RequestHandler = async (event) => {
   try {
     return json(
-      { items: await loadAnnouncements(locals.pb, "initd"), configured: true },
+      {
+        items: await loadAnnouncements(event.locals.pb, "initd"),
+        configured: true,
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (cause) {
     const missing = (cause as { status?: number }).status === 404;
-    return json(
-      { items: [], configured: false },
-      { status: missing ? 200 : 503, headers: { "Cache-Control": "no-store" } },
-    );
+    if (missing) {
+      return json(
+        { items: [], configured: false },
+        { status: 200, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    return jsonErrorResponse(event, {
+      status: 503,
+      code: "ANNOUNCEMENTS_UNAVAILABLE",
+      message: "Announcements service is temporarily unavailable.",
+      error: cause,
+      logContext: "Failed to load announcements",
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 };
 
@@ -22,8 +37,13 @@ export const POST: RequestHandler = async (event) => {
   let payload: Record<string, unknown> = {};
   try {
     payload = (await event.request.json()) as Record<string, unknown>;
-  } catch {
-    return json({ ok: false }, { status: 400 });
+  } catch (cause) {
+    console.warn("[announcements] Invalid JSON body:", cause instanceof Error ? cause.message : cause);
+    return jsonErrorResponse(event, {
+      status: 400,
+      code: "INVALID_JSON",
+      message: "Invalid JSON request body.",
+    });
   }
 
   const announcement = String(payload.announcement || payload.id || "").trim();
@@ -42,8 +62,8 @@ export const POST: RequestHandler = async (event) => {
   let ip = "127.0.0.1";
   try {
     ip = event.getClientAddress();
-  } catch {
-    /* best effort */
+  } catch (cause) {
+    console.warn("[announcements] Could not resolve client IP:", cause instanceof Error ? cause.message : cause);
   }
   const viewer_hash = createHash("sha256")
     .update(
@@ -62,7 +82,11 @@ export const POST: RequestHandler = async (event) => {
       viewer_hash,
     });
     return json({ ok: true, recorded: true });
-  } catch {
+  } catch (cause) {
+    console.warn(
+      "[announcements] Failed to record read receipt:",
+      cause instanceof Error ? cause.message : cause,
+    );
     return json({ ok: true, recorded: false });
   }
 };

@@ -1,12 +1,20 @@
 import { env } from "$env/dynamic/private";
-import { error, type RequestHandler } from "@sveltejs/kit";
+import { jsonErrorResponse } from "$lib/server/error";
+import type { RequestHandler } from "./$types";
 
 export const trailingSlash = "ignore";
 
-export const fallback: RequestHandler = async ({ request, fetch }) => {
+export const fallback: RequestHandler = async (event) => {
+  const { request, fetch } = event;
   const pbUrl = env.POCKETBASE_URL;
   if (!pbUrl) {
-    throw error(500, "POCKETBASE_URL is not set in environment variables");
+    return jsonErrorResponse(event, {
+      status: 500,
+      code: "POCKETBASE_NOT_CONFIGURED",
+      message: "POCKETBASE_URL is not set in environment variables.",
+      error: new Error("Missing POCKETBASE_URL"),
+      logContext: "PocketBase proxy misconfigured",
+    });
   }
 
   const url = new URL(request.url);
@@ -86,7 +94,12 @@ export const fallback: RequestHandler = async ({ request, fetch }) => {
       headers: responseHeaders,
     });
   } catch (err) {
-    console.error("[PB Proxy Error]:", err);
-    throw error(502, "Bad Gateway");
+    return jsonErrorResponse(event, {
+      status: 502,
+      code: "POCKETBASE_BAD_GATEWAY",
+      message: "Could not reach PocketBase upstream service.",
+      error: err,
+      logContext: "PocketBase proxy request failed",
+    });
   }
 };

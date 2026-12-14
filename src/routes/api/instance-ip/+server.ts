@@ -1,7 +1,6 @@
-import { error, isHttpError, json } from "@sveltejs/kit";
+import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { adminPb, canAccessInstance } from "$lib/server/instance-owners";
-import type { LeaseInstance } from "$lib/types";
 import {
   resolveProxmoxGuest,
   ProxmoxGuestNotFoundError,
@@ -12,20 +11,43 @@ import {
   getInstanceWithInfra,
   updateInstanceInfra,
 } from "$lib/server/instance-infra";
+import { jsonErrorResponse } from "$lib/server/error";
 
 export const GET: RequestHandler = async (event) => {
   const { url, locals } = event;
-  if (!locals.user) throw error(401, "Unauthorized");
+  if (!locals.user) {
+    return jsonErrorResponse(event, {
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "Unauthorized. Please sign in.",
+    });
+  }
   const instanceId = url.searchParams.get("instanceId");
-  if (!instanceId) throw error(400, "Missing instanceId");
+  if (!instanceId) {
+    return jsonErrorResponse(event, {
+      status: 400,
+      code: "MISSING_INSTANCE_ID",
+      message: "Missing instanceId parameter.",
+    });
+  }
   try {
     const record = await getInstanceWithInfra(locals.pb, instanceId);
     if (
       !canAccessInstance(record, locals.user.id, locals.user.role === "admin")
-    )
-      throw error(403, "Forbidden");
-    if (record.status !== "completed")
-      throw error(409, "Instance is not ready yet");
+    ) {
+      return jsonErrorResponse(event, {
+        status: 403,
+        code: "FORBIDDEN",
+        message: "Forbidden.",
+      });
+    }
+    if (record.status !== "completed") {
+      return jsonErrorResponse(event, {
+        status: 409,
+        code: "INSTANCE_NOT_READY",
+        message: "Instance is not ready yet.",
+      });
+    }
     const guest = await resolveProxmoxGuest(record);
     let observed: string | null = null;
     let available = true;
@@ -68,12 +90,26 @@ export const GET: RequestHandler = async (event) => {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e: unknown) {
-    if (isHttpError(e)) throw e;
-    if (e instanceof ProxmoxGuestNotFoundError)
-      return json({ error: e.message }, { status: 404 });
-    const message =
-      e instanceof Error ? e.message : "Proxmox communication failed";
-    console.error("Failed to get instance IP:", message);
-    return json({ error: message }, { status: 502 });
+    if (e instanceof ProxmoxGuestNotFoundError) {
+      return jsonErrorResponse(event, {
+        status: 404,
+        code: "PROXMOX_GUEST_NOT_FOUND",
+        message: e.message,
+      });
+    }
+    if ((e as { status?: number })?.status === 404) {
+      return jsonErrorResponse(event, {
+        status: 404,
+        code: "INSTANCE_NOT_FOUND",
+        message: "Instance not found.",
+      });
+    }
+    return jsonErrorResponse(event, {
+      status: 502,
+      code: "PROXMOX_BAD_GATEWAY",
+      message: "Proxmox communication failed.",
+      error: e,
+      logContext: "Failed to get instance IP",
+    });
   }
 };

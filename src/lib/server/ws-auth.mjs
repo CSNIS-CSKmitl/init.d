@@ -79,7 +79,12 @@ export async function authorizedInstance(auth, instanceId) {
         item.node = infra.node || item.node;
         item.IP = infra.ip || item.IP;
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn(
+        "[ws-auth] instance_infra lookup failed:",
+        err instanceof Error ? err.message : err,
+      );
+    }
     if (
       ["deleting", "deleted", "delete_failed"].includes(
         item.provision_state ?? "",

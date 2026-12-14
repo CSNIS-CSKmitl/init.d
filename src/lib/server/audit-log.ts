@@ -80,7 +80,10 @@ export async function writeAuditLog(
       action: input.action,
       path: clean(event.url.pathname, 256),
       user_agent: clean(event.request.headers.get("user-agent"), 512),
-      request_id: clean(event.request.headers.get("x-request-id"), 128),
+      request_id: clean(
+        event.locals.requestId ?? event.request.headers.get("x-request-id"),
+        128,
+      ),
       metadata: input.metadata ?? {},
     });
   } catch (logError) {

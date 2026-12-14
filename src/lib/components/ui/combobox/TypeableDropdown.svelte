@@ -219,9 +219,10 @@
 			class="absolute left-0 top-[calc(100%+4px)] z-50 max-h-60 w-full min-w-[200px] overflow-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-xl backdrop-blur-md outline-none"
 		>
 			{#if loading}
-				<div class="flex items-center justify-center gap-2 py-3 font-mono text-xs text-muted-foreground">
-					<Loader2 class="h-3.5 w-3.5 animate-spin" />
-					<span>กำลังดึงข้อมูล...</span>
+				<div role="status" aria-label="กำลังดึงข้อมูล" class="space-y-1.5 p-1.5 animate-pulse">
+					<div class="h-7 w-full rounded-md bg-muted"></div>
+					<div class="h-7 w-5/6 rounded-md bg-muted/80"></div>
+					<div class="h-7 w-4/6 rounded-md bg-muted/60"></div>
 				</div>
 			{:else if filteredOptions.length > 0}
 				{#each filteredOptions as opt, i}

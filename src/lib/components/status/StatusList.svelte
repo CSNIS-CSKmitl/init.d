@@ -2,7 +2,8 @@
 	import { tick } from 'svelte';
 	import type { LeaseInstance } from '$lib/types';
 	import { toast } from '$lib/toast';
-	import StatusBadge from '$lib/components/StatusBadge.svelte';
+	import { extractErrorInfo } from '$lib/error';
+	import StatusBadge from './StatusBadge.svelte';
 	import { leaseBadgeStatus } from '$lib/leaseStatus';
 	import InstanceDashboard from './InstanceDashboard.svelte';
 	import ProxmoxTerminal from './ProxmoxTerminal.svelte';
@@ -13,7 +14,6 @@
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
-	import { Spinner } from '$lib/components/ui/spinner';
 	import { Inbox, Cpu, MemoryStick, HardDrive, Terminal, X } from '@lucide/svelte';
 
 	let { items = [], userId, form }: { items: LeaseInstance[]; userId: string; form?: { id?: string; ownerError?: string; ownerEmails?: string } | null } = $props();
@@ -43,8 +43,11 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ instanceId: item.id })
 			});
-			const data = await response.json();
-			if (!response.ok || !data.success || !data.wsUrl) throw new Error(data.error || 'ไม่สามารถเปิด Console ได้');
+			const data = await response.json().catch(() => null);
+			if (!response.ok || !data?.success || !data?.wsUrl) {
+				const info = extractErrorInfo(data, 'ไม่สามารถเปิด Console ได้');
+				throw new Error(info.requestId ? `${info.message} (${info.requestId})` : info.message);
+			}
 			if (data.consoleType !== 'vnc' && data.consoleType !== 'terminal') throw new Error('ชนิด Console ที่ Proxmox ส่งมาไม่ถูกต้อง');
 			if (data.consoleType === 'vnc' && !data.vncPassword) throw new Error('Proxmox ไม่ส่งรหัส VNC มาให้ ลองอีกครั้ง');
 			if (data.consoleType === 'terminal' && (!data.ticket || !data.user)) throw new Error('Proxmox ไม่ส่งข้อมูล Terminal มาให้ ลองอีกครั้ง');
@@ -161,13 +164,18 @@
 				<div class="flex min-w-0 items-center gap-2.5"><Terminal class="size-4 text-primary" /><div class="min-w-0"><Dialog.Title class="truncate font-mono text-sm font-semibold">{consoleTarget.hostname} {terminalType === 'ssh' ? 'SSH Terminal' : 'Console'}</Dialog.Title><p class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">NODE: {consoleTarget.node} · VMID: {consoleTarget.vmid} · TYPE: {consoleTarget.type}</p></div></div>
 				<Button variant="ghost" size="icon-sm" onclick={closeConsole} aria-label="Close terminal"><X /></Button>
 			</Dialog.Header>
-			<div class="relative flex min-h-0 flex-1 items-center justify-center bg-zinc-950 p-1">
+			<div class="relative flex min-h-0 flex-1 items-center justify-center bg-background p-1">
 				{#if terminalType === 'ssh'}
 					<SshSessions instanceId={consoleTarget.id} defaultHost={consoleTarget.dns_name || consoleTarget.hostname} defaultIP={consoleTarget.IP} defaultUsername="root" />
 				{:else if consoleLoading}
-					<div class="flex flex-col items-center gap-3 p-8 text-center"><Spinner class="size-8 text-primary" /><p class="font-mono text-xs text-zinc-400">กำลังเชื่อมต่อ Proxmox Console...</p></div>
+					<div role="status" aria-label="กำลังเชื่อมต่อ Proxmox Console" class="w-full max-w-2xl space-y-3 p-8 animate-pulse">
+						<div class="h-4 w-48 rounded bg-muted"></div>
+						<div class="h-3.5 w-full rounded bg-muted/70"></div>
+						<div class="h-3.5 w-5/6 rounded bg-muted/60"></div>
+						<div class="h-3.5 w-2/3 rounded bg-muted/50"></div>
+					</div>
 				{:else if consoleError}
-					<div class="max-w-md space-y-4 p-8 text-center"><p class="text-sm font-medium text-destructive">{consoleError}</p><p class="text-xs text-zinc-400">ตรวจว่าเครื่องกำลังทำงานและ Proxmox เข้าถึงได้</p><div class="flex justify-center gap-2"><Button variant="outline" size="sm" onclick={() => openConsole(consoleTarget!)}>ลองอีกครั้ง</Button><Button variant="outline" size="sm" onclick={closeConsole}>ปิด</Button></div></div>
+					<div class="max-w-md space-y-4 p-8 text-center"><p class="text-sm font-medium text-destructive">{consoleError}</p><p class="text-xs text-muted-foreground">ตรวจว่าเครื่องกำลังทำงานและ Proxmox เข้าถึงได้</p><div class="flex justify-center gap-2"><Button variant="outline" size="sm" onclick={() => openConsole(consoleTarget!)}>ลองอีกครั้ง</Button><Button variant="outline" size="sm" onclick={closeConsole}>ปิด</Button></div></div>
 				{:else if consoleWsUrl && consoleType === 'vnc' && consolePassword}
 					<ProxmoxVnc wsUrl={consoleWsUrl} password={consolePassword} onRetry={() => openConsole(consoleTarget!)} />
 				{:else if consoleWsUrl && consoleType === 'terminal' && consoleTicket && consoleUser}

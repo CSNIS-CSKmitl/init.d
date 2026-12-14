@@ -1,13 +1,19 @@
-import { json, error } from "@sveltejs/kit";
+import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import {
   getProxmoxGuestNetwork,
   getProxmoxNodeBridges,
 } from "$lib/proxmox";
+import { jsonErrorResponse } from "$lib/server/error";
 
-export const GET: RequestHandler = async ({ url, locals }) => {
+export const GET: RequestHandler = async (event) => {
+  const { url, locals } = event;
   if (!locals.user || locals.user.role !== "admin") {
-    throw error(403, "Admin access required.");
+    return jsonErrorResponse(event, {
+      status: 403,
+      code: "FORBIDDEN",
+      message: "Admin access required.",
+    });
   }
 
   const nodeParam = url.searchParams.get("node")?.trim();
@@ -15,7 +21,11 @@ export const GET: RequestHandler = async ({ url, locals }) => {
   const typeParam = url.searchParams.get("type")?.trim();
 
   if (!nodeParam) {
-    return json({ error: "Missing node parameter." }, { status: 400 });
+    return jsonErrorResponse(event, {
+      status: 400,
+      code: "MISSING_NODE",
+      message: "Missing node parameter.",
+    });
   }
 
   try {
@@ -26,17 +36,25 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       const vmid = Number(vmidParam);
       if (Number.isInteger(vmid) && vmid > 0) {
         current = await getProxmoxGuestNetwork(nodeParam, vmid, typeParam).catch(
-          () => null,
+          (err) => {
+            console.warn(
+              "[proxmox-network] Failed to read guest network:",
+              err instanceof Error ? err.message : err,
+            );
+            return null;
+          },
         );
       }
     }
 
     return json({ node: nodeParam, bridges, current });
-  } catch (e: any) {
-    console.error("Proxmox network API error:", e?.message || e);
-    return json(
-      { error: e?.message || "Failed to fetch Proxmox network information" },
-      { status: 502 },
-    );
+  } catch (e: unknown) {
+    return jsonErrorResponse(event, {
+      status: 502,
+      code: "PROXMOX_NETWORK_ERROR",
+      message: "Failed to fetch Proxmox network information.",
+      error: e,
+      logContext: "Proxmox network API error",
+    });
   }
 };

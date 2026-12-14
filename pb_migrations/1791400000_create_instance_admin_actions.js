@@ -6,7 +6,9 @@ migrate(
     try {
       app.findCollectionByNameOrId("instance_admin_actions");
       return;
-    } catch (_) {}
+    } catch (err) {
+      console.warn("[pb_migrations] instance_admin_actions not found, creating:", err);
+    }
     const users = app.findCollectionByNameOrId("users");
     const instances = app.findCollectionByNameOrId("instances");
     const collection = new Collection({
@@ -53,6 +55,8 @@ migrate(
   (app) => {
     try {
       app.delete(app.findCollectionByNameOrId("instance_admin_actions"));
-    } catch (_) {}
+    } catch (err) {
+      console.warn("[pb_migrations] instance_admin_actions delete skipped:", err);
+    }
   },
 );

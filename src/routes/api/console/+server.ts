@@ -11,12 +11,17 @@ import {
 import { createConsoleGrant } from "$lib/server/console-grant.mjs";
 import { writeAuditLog } from "$lib/server/audit-log";
 import { getInstanceWithInfra } from "$lib/server/instance-infra";
+import { jsonErrorResponse } from "$lib/server/error";
 
 export const POST: RequestHandler = async (event) => {
   const { request, locals, cookies, url } = event;
   // 1. Verify user is logged in
   if (!locals.user) {
-    return json({ error: "Unauthorized. Please sign in." }, { status: 401 });
+    return jsonErrorResponse(event, {
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "Unauthorized. Please sign in.",
+    });
   }
 
   // 2. Receive the instanceId from the Client request
@@ -24,38 +29,53 @@ export const POST: RequestHandler = async (event) => {
   try {
     const payload = await request.json();
     instanceId = String(payload?.instanceId || "").trim();
-  } catch {
-    return json({ error: "Invalid JSON request body." }, { status: 400 });
+  } catch (cause) {
+    console.warn("[console] Invalid JSON body:", cause instanceof Error ? cause.message : cause);
+    return jsonErrorResponse(event, {
+      status: 400,
+      code: "INVALID_JSON",
+      message: "Invalid JSON request body.",
+    });
   }
 
   if (!instanceId) {
-    return json({ error: "Missing instanceId parameter." }, { status: 400 });
+    return jsonErrorResponse(event, {
+      status: 400,
+      code: "MISSING_INSTANCE_ID",
+      message: "Missing instanceId parameter.",
+    });
   }
 
   try {
     // 3. Query the PocketBase instances collection to verify ownership
     const record = await getInstanceWithInfra(locals.pb, instanceId);
     if (!record) {
-      return json({ error: "Instance not found." }, { status: 404 });
+      return jsonErrorResponse(event, {
+        status: 404,
+        code: "INSTANCE_NOT_FOUND",
+        message: "Instance not found.",
+      });
     }
 
     // Owner check: email (relation user ID) matches currently authenticated user's ID (admins bypass)
     if (
       !canAccessInstance(record, locals.user.id, locals.user.role === "admin")
     ) {
-      return json(
-        { error: "Forbidden. You do not own this instance." },
-        { status: 403 },
-      );
+      return jsonErrorResponse(event, {
+        status: 403,
+        code: "FORBIDDEN",
+        message: "Forbidden. You do not own this instance.",
+      });
     }
 
     // 4. Extract vmid, node, and type
     const { vmid, hostname } = record;
     if (!vmid) {
-      return json(
-        { error: "Instance is not fully provisioned yet (missing VMID)." },
-        { status: 409 },
-      );
+      return jsonErrorResponse(event, {
+        status: 409,
+        code: "INSTANCE_NOT_PROVISIONED",
+        message: "Instance is not fully provisioned yet (missing VMID).",
+      });
     }
     if (
       ["deleting", "deleted", "delete_failed"].includes(
@@ -64,10 +84,11 @@ export const POST: RequestHandler = async (event) => {
       (locals.user.role !== "admin" &&
         ["provisioning", "failed"].includes(record.provision_state ?? ""))
     ) {
-      return json(
-        { error: "Instance is not ready for console access." },
-        { status: 409 },
-      );
+      return jsonErrorResponse(event, {
+        status: 409,
+        code: "INSTANCE_NOT_READY",
+        message: "Instance is not ready for console access.",
+      });
     }
 
     const guest = await resolveProxmoxGuest(record);
@@ -84,13 +105,14 @@ export const POST: RequestHandler = async (event) => {
     const skipTls = env.PROXMOX_SKIP_TLS_VERIFY === "true";
 
     if (!host || !user) {
-      return json(
-        {
-          error:
-            "Proxmox integration credentials are not configured on the server.",
-        },
-        { status: 500 },
-      );
+      return jsonErrorResponse(event, {
+        status: 500,
+        code: "PROXMOX_NOT_CONFIGURED",
+        message:
+          "Proxmox integration credentials are not configured on the server.",
+        logContext: "Proxmox credentials missing for console endpoint",
+        error: new Error("Missing PROXMOX_HOST or PROXMOX_USER"),
+      });
     }
 
     // VMs expose a graphical display; CTs expose a PTY terminal.
@@ -112,13 +134,12 @@ export const POST: RequestHandler = async (event) => {
     // Proxmox uses /vncwebsocket for both RFB and PTY tickets.
     // Keep the Proxmox session in a same-origin, HTTP-only cookie for the WS proxy.
     if (!ticketResponse.pveAuthCookie) {
-      return json(
-        {
-          error:
-            "Console requires a Proxmox session. Configure PROXMOX_PASSWORD.",
-        },
-        { status: 503 },
-      );
+      return jsonErrorResponse(event, {
+        status: 503,
+        code: "PROXMOX_SESSION_UNAVAILABLE",
+        message:
+          "Console requires a Proxmox session. Configure PROXMOX_PASSWORD.",
+      });
     }
     cookies.set("PVEAuthCookie", ticketResponse.pveAuthCookie, {
       path: "/proxmox-ws",
@@ -161,22 +182,29 @@ export const POST: RequestHandler = async (event) => {
       },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch (e: any) {
+  } catch (e: unknown) {
     if (e instanceof ProxmoxGuestNotFoundError) {
-      return json({ error: e.message }, { status: 404 });
-    }
-    console.error("[API Console Error]:", e.message);
-
-    if (e.status === 404) {
-      return json(
-        { error: "Instance not found in database." },
-        { status: 404 },
-      );
+      return jsonErrorResponse(event, {
+        status: 404,
+        code: "PROXMOX_GUEST_NOT_FOUND",
+        message: e.message,
+      });
     }
 
-    return json(
-      { error: e.message || "Failed to communicate with Proxmox hypervisor." },
-      { status: 500 },
-    );
+    if ((e as { status?: number })?.status === 404) {
+      return jsonErrorResponse(event, {
+        status: 404,
+        code: "INSTANCE_NOT_FOUND",
+        message: "Instance not found in database.",
+      });
+    }
+
+    return jsonErrorResponse(event, {
+      status: 502,
+      code: "PROXMOX_CONSOLE_ERROR",
+      message: "Failed to communicate with Proxmox hypervisor.",
+      error: e,
+      logContext: "Console ticket generation failed",
+    });
   }
 };

@@ -47,8 +47,8 @@
 	});
 </script>
 
-<div class="flex h-full w-full min-h-0 flex-col bg-zinc-950">
-	<div class="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-800 px-3 py-2 font-mono text-xs text-zinc-300">
+<div class="flex h-full w-full min-h-0 flex-col bg-background">
+	<div class="flex shrink-0 items-center justify-between gap-3 border-b border-border px-3 py-2 font-mono text-xs text-muted-foreground">
 		<span>VM graphical console · {connectionState}</span>
 		{#if connectionState === 'connected'}
 			<Button type="button" variant="outline" size="xs" onclick={() => client?.sendCtrlAltDel()}>
@@ -59,8 +59,15 @@
 	<div class="relative min-h-0 flex-1">
 		<div bind:this={screen} class="h-full w-full overflow-hidden"></div>
 		{#if connectionState !== 'connected'}
-			<div class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-zinc-950/85 p-6 text-center text-sm text-zinc-200">
-				<p>{error || 'Connecting to VM display…'}</p>
+			<div class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/85 p-6 text-center text-sm text-foreground">
+				{#if connectionState === 'connecting' && !error}
+					<div role="status" aria-label="กำลังเชื่อมต่อหน้าจอ VM" class="w-full max-w-md space-y-3 animate-pulse">
+						<div class="mx-auto h-4 w-44 rounded bg-muted"></div>
+						<div class="h-40 w-full rounded-lg border border-border bg-muted/50"></div>
+					</div>
+				{:else}
+					<p>{error || 'VNC session ended.'}</p>
+				{/if}
 				{#if connectionState === 'disconnected'}
 					<Button type="button" variant="outline" size="sm" onclick={onRetry}>Reconnect</Button>
 				{/if}
