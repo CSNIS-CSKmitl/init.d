@@ -47,7 +47,10 @@ function isRawRoleId(str: string): boolean {
 
 function addIdRole(id: string, set: Set<string>) {
   if (id === "000000000000000") set.add("admin");
-  if (id === "000000000000001") set.add("students");
+  if (id === "000000000000001") {
+    set.add("students");
+    set.add("student");
+  }
   if (id === "000000000000002") {
     set.add("teachers");
     set.add("teacher");
@@ -56,29 +59,13 @@ function addIdRole(id: string, set: Set<string>) {
     set.add("guests");
     set.add("guest");
   }
+  if (id === "000000000000004") set.add("staff");
+  if (id === "000000000000005") set.add("head");
   if (id === "000000000000009") {
     set.add("superadmin");
     set.add("super_admin");
   }
-  if (id === "000000000000004") {
-    set.add("staff");
-  }
-  if (id === "000000000000005") set.add("head");
-  if (id === "000000000000006") {
-    set.add("teacher");
-    set.add("teachers");
-  }
-  if (id === "000000000000007") {
-    set.add("staff");
-  }
-  if (id === "000000000000008") {
-    set.add("guest");
-    set.add("guests");
-  }
-  if (id === "0000000000000010" || id === "000000000000010") {
-    set.add("super_admin");
-    set.add("superadmin");
-  }
+  if (id === "000000000000010") set.add("reporter");
 }
 
 /**

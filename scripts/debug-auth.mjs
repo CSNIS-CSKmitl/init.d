@@ -1,9 +1,19 @@
 import PocketBase from "pocketbase";
-const pb = new PocketBase("http://192.168.15.14:8080");
+
+const PB_URL = process.env.POCKETBASE_URL || "http://127.0.0.1:8090";
+const IDENTITY = process.env.DEBUG_IDENTITY;
+const PASSWORD = process.env.DEBUG_PASSWORD;
+
+if (!IDENTITY || !PASSWORD) {
+  console.error("Set DEBUG_IDENTITY and DEBUG_PASSWORD env vars.");
+  process.exit(1);
+}
+
+const pb = new PocketBase(PB_URL);
 pb.autoCancellation(false);
 const auth = await pb
   .collection("users")
-  .authWithPassword("66050160", "born5415");
+  .authWithPassword(IDENTITY, PASSWORD);
 console.log("logged in as:", auth.record.username);
 
 // Now mimic hooks.server.ts

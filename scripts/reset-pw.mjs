@@ -1,16 +1,28 @@
 import PocketBase from "pocketbase";
-const pb = new PocketBase("http://192.168.15.14:8080");
+
+const PB_URL = process.env.POCKETBASE_URL || "http://127.0.0.1:8090";
+const PB_ADMIN_EMAIL = process.env.PB_ADMIN_EMAIL;
+const PB_ADMIN_PASSWORD = process.env.PB_ADMIN_PASSWORD;
+const TARGET_USER = process.env.TARGET_USERNAME || "";
+const NEW_PASSWORD = process.env.NEW_PASSWORD || "";
+
+if (!PB_ADMIN_EMAIL || !PB_ADMIN_PASSWORD || !TARGET_USER || !NEW_PASSWORD) {
+  console.error("Set PB_ADMIN_EMAIL, PB_ADMIN_PASSWORD, TARGET_USERNAME, NEW_PASSWORD env vars.");
+  process.exit(1);
+}
+
+const pb = new PocketBase(PB_URL);
 pb.autoCancellation(false);
-await pb.admins.authWithPassword("techasit2424@gmail.com", "born5415");
+await pb.admins.authWithPassword(PB_ADMIN_EMAIL, PB_ADMIN_PASSWORD);
 const user = await pb
   .collection("users")
-  .getFirstListItem('username = "66050160"');
+  .getFirstListItem(`username = "${TARGET_USER.replace(/"/g, '\\"')}"`);
 console.log("Found:", user.username, "/", user.email);
 await pb
   .collection("users")
-  .update(user.id, { password: "born5415", passwordConfirm: "born5415" });
-console.log("[ok] password reset to: born5415");
+  .update(user.id, { password: NEW_PASSWORD, passwordConfirm: NEW_PASSWORD });
+console.log("[ok] password reset");
 const test = await pb
   .collection("users")
-  .authWithPassword("66050160", "born5415");
+  .authWithPassword(TARGET_USER, NEW_PASSWORD);
 console.log("[ok] login test succeeded, user id =", test.record.id);
