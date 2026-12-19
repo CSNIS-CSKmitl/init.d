@@ -43,7 +43,7 @@ interface CollectionService {
   ): Promise<RecordModel & { token: string }>;
   authWithOAuth2(opts: {
     provider: string;
-  }): Promise<{ token: string; record: RecordModel }>;
+  }): Promise<{ token: string; record: RecordModel; meta?: Record<string, any> }>;
   getList<T = RecordModel>(
     page: number,
     perPage: number,

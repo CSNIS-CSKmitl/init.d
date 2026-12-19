@@ -44,6 +44,7 @@
 				body: JSON.stringify({
 					token: result.token,
 					record: result.record,
+					meta: result.meta,
 				}),
 			});
 			if (!res.ok) {
