@@ -20,7 +20,7 @@ async function updateInfraIpSafely(pb: any, recordId: string, ip: string) {
 import proxmoxApi from "proxmox-api";
 import { fetch as undiciFetch, Agent } from "undici";
 import * as dotenv from "dotenv";
-import { CT_ID, VM_ID } from "$static/constant";
+import { CT_ID, VM_ID } from "#static/constant";
 import { sendDiscordNotification } from "./discord";
 import type PocketBase from "pocketbase";
 import type { LeaseInstance } from "./types";

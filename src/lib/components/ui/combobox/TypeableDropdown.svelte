@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils';
 	import { ChevronDown, Check, Loader2, CornerDownLeft } from 'lucide-svelte';
 	import { onMount, tick } from 'svelte';
 

@@ -1,15 +1,15 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { proxmox } from "$lib/proxmox";
-import { canAccessInstance } from "$lib/server/instance-owners";
+import { proxmox } from "#lib/proxmox";
+import { canAccessInstance } from "#lib/server/instance-owners";
 import {
   resolveProxmoxGuest,
   ProxmoxGuestNotFoundError,
-} from "$lib/server/proxmox-guest";
-import { rememberPowerTask } from "$lib/server/power-tasks";
-import { writeAuditLog, type AuditAction } from "$lib/server/audit-log";
-import { getInstanceWithInfra } from "$lib/server/instance-infra";
-import { jsonErrorResponse } from "$lib/server/error";
+} from "#lib/server/proxmox-guest";
+import { rememberPowerTask } from "#lib/server/power-tasks";
+import { writeAuditLog, type AuditAction } from "#lib/server/audit-log";
+import { getInstanceWithInfra } from "#lib/server/instance-infra";
+import { jsonErrorResponse } from "#lib/server/error";
 
 const actions = [
   "start",

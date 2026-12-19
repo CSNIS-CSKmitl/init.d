@@ -1,5 +1,5 @@
 <script>
-  import { siteName, legalDocuments } from '$lib/legal/content.js';
+  import { siteName, legalDocuments } from '#lib/legal/content.js';
 
   let { kind = 'privacy' } = $props();
   let document = $derived(legalDocuments[kind === 'terms' ? 'terms' : 'privacy']);

@@ -1,7 +1,7 @@
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import { requiredEnv } from "./env";
-import type { LeaseInstance } from "$lib/types";
+import type { LeaseInstance } from "#lib/types";
 
 export function canAccessInstance(
   record: LeaseInstance,

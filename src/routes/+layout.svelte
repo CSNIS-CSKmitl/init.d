@@ -1,14 +1,14 @@
 <script lang="ts">
 	import '../app.css';
-	import { version } from '$app/environment';
+	import { version } from '$app/env';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { fly } from 'svelte/transition';
-	import favicon from '$lib/assets/favicon.svg';
-	import { Navbar, WhatsNewDialog, AnnouncementCenter } from '$lib/components/layout';
-	import { LegalConsent } from '$lib/components/legal';
+	import favicon from '#lib/assets/favicon.svg';
+	import { Navbar, WhatsNewDialog, AnnouncementCenter } from '#lib/components/layout';
+	import { LegalConsent } from '#lib/components/legal';
 	import { ModeWatcher } from 'mode-watcher';
-	import { toasts, dismissToast } from '$lib/toast';
+	import { toasts, dismissToast } from '#lib/toast';
 	import { CheckCircle2, AlertCircle, Info, X } from '@lucide/svelte';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import ThemeSwitcher from "./ThemeSwitcher.svelte";
-	import { Button } from "$lib/components/ui/button";
+	import { Button } from "#lib/components/ui/button";
 	import {
 		Server,
 		FilePlus2,

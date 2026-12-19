@@ -1,6 +1,6 @@
 // Root server load — surfaces the resolved session and DISCORD_LINK env to every page.
 import type { LayoutServerLoad } from "./$types";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 
 export const trailingSlash = "ignore";
 

@@ -5,13 +5,13 @@
 		type AdminTimeRange,
 		type AdminTrendBucket,
 		type AdminTypeFilter,
-	} from "$lib/admin-stats";
+	} from "#lib/admin-stats";
 	import AdminTrendChart from "./AdminTrendChart.svelte";
 	import AdminStatsToolbar from "./AdminStatsToolbar.svelte";
 	import AdminStatsSkeleton from "./AdminStatsSkeleton.svelte";
-	import { Badge } from "$lib/components/ui/badge";
-	import { Button } from "$lib/components/ui/button";
-	import { cn } from "$lib/utils";
+	import { Badge } from "#lib/components/ui/badge";
+	import { Button } from "#lib/components/ui/button";
+	import { cn } from "#lib/utils";
 
 	type StatsInput = {
 		total: number;

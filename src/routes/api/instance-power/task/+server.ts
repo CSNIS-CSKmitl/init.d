@@ -1,10 +1,10 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { proxmox } from "$lib/proxmox";
-import { findPowerTask } from "$lib/server/power-tasks";
-import { canAccessInstance } from "$lib/server/instance-owners";
-import { getInstanceWithInfra } from "$lib/server/instance-infra";
-import { jsonErrorResponse } from "$lib/server/error";
+import { proxmox } from "#lib/proxmox";
+import { findPowerTask } from "#lib/server/power-tasks";
+import { canAccessInstance } from "#lib/server/instance-owners";
+import { getInstanceWithInfra } from "#lib/server/instance-infra";
+import { jsonErrorResponse } from "#lib/server/error";
 
 export const GET: RequestHandler = async (event) => {
   const { url, locals } = event;

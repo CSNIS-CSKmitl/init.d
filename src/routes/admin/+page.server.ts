@@ -1,7 +1,7 @@
 import {
   updateInstanceInfra,
   getInstanceWithInfra,
-} from "$lib/server/instance-infra";
+} from "#lib/server/instance-infra";
 // Admin dashboard server logic:
 //   1. Guards non-admins.
 //   2. Loads the initial snapshot of lease requests.
@@ -9,14 +9,14 @@ import {
 
 import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
-import type { LeaseInstance } from "$lib/types";
+import type { LeaseInstance } from "#lib/types";
 import {
   startProvisioning,
   removeProxmoxInstance,
   provisioningProgress,
   assertTimedOutTaskStopped,
   updateProxmoxGuestNetwork,
-} from "$lib/proxmox";
+} from "#lib/proxmox";
 
 function parseAdminNetworkInput(rawBridge: string, rawTag: string): {
   bridge: string;
@@ -37,17 +37,17 @@ function parseAdminNetworkInput(rawBridge: string, rawTag: string): {
   }
   return { bridge, vlanTag: String(num) };
 }
-import { sendDiscordNotification } from "$lib/discord";
+import { sendDiscordNotification } from "#lib/discord";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { requiredEnv } from "$lib/server/env";
-import { addOwnerEmails, adminPb } from "$lib/server/instance-owners";
+import { env } from "node:process";
+import { requiredEnv } from "#lib/server/env";
+import { addOwnerEmails, adminPb } from "#lib/server/instance-owners";
 import {
   deleteInstance,
   instanceIsBusy,
   instanceIsDeleted,
-} from "$lib/server/instance-lifecycle";
-import { writeInstanceAdminAction } from "$lib/server/audit-log";
+} from "#lib/server/instance-lifecycle";
+import { writeInstanceAdminAction } from "#lib/server/audit-log";
 import { isIP } from "node:net";
 
 export const load: PageServerLoad = async ({ locals }) => {

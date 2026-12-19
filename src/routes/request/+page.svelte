@@ -2,8 +2,8 @@
 	import type { ActionData, PageData } from "./$types";
 	import { untrack } from "svelte";
 	import { enhance } from "$app/forms";
-	import { toast } from "$lib/toast";
-	import { extractErrorMessage } from "$lib/error";
+	import { toast } from "#lib/toast";
+	import { extractErrorMessage } from "#lib/error";
 	import {
 		PresetCombobox,
 		RequestSidebarPreview,
@@ -11,9 +11,9 @@
 		RequestHardwareSection,
 		RequestNetworkSection,
 		RequestScheduleNotesSection,
-	} from "$lib/components/request";
-	import * as Field from "$lib/components/ui/field";
-	import { Separator } from "$lib/components/ui/separator";
+	} from "#lib/components/request";
+	import * as Field from "#lib/components/ui/field";
+	import { Separator } from "#lib/components/ui/separator";
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 

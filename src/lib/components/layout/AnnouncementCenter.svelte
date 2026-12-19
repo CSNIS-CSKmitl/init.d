@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import * as Dialog from '$lib/components/ui/dialog';
-  import { Button } from '$lib/components/ui/button';
-  import { Badge } from '$lib/components/ui/badge';
+  import * as Dialog from '#lib/components/ui/dialog';
+  import { Button } from '#lib/components/ui/button';
+  import { Badge } from '#lib/components/ui/badge';
   import { Megaphone, ExternalLink, ChevronLeft, ChevronRight } from '@lucide/svelte';
-  import { AnnouncementFeed } from '$lib/announcement-feed.svelte';
-  import { announcementPriorityLabels, announcementLink } from '$lib/announcements';
-  import { floodAnnouncement as legacy } from '$lib/flood-announcement';
+  import { AnnouncementFeed } from '#lib/announcement-feed.svelte';
+  import { announcementPriorityLabels, announcementLink } from '#lib/announcements';
+  import { floodAnnouncement as legacy } from '#lib/flood-announcement';
   let { open = $bindable(false), onInitialCheck, userId: _userId }: {
     open?: boolean; onInitialCheck?: (unseen: boolean) => void; userId?: string | null;
   } = $props();

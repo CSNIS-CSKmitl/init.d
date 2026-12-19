@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { LeaseInstance } from '$lib/types';
-	import { toast } from '$lib/toast';
-	import { extractErrorInfo } from '$lib/error';
+	import type { LeaseInstance } from '#lib/types';
+	import { toast } from '#lib/toast';
+	import { extractErrorInfo } from '#lib/error';
 	import StatusBadge from './StatusBadge.svelte';
-	import { leaseBadgeStatus } from '$lib/leaseStatus';
+	import { leaseBadgeStatus } from '#lib/leaseStatus';
 	import InstanceDashboard from './InstanceDashboard.svelte';
 	import ProxmoxTerminal from './ProxmoxTerminal.svelte';
 	import ProxmoxVnc from './ProxmoxVnc.svelte';
 	import SshSessions from './SshSessions.svelte';
-	import * as Empty from '$lib/components/ui/empty';
-	import * as Table from '$lib/components/ui/table';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
+	import * as Empty from '#lib/components/ui/empty';
+	import * as Table from '#lib/components/ui/table';
+	import * as Dialog from '#lib/components/ui/dialog';
+	import { Badge } from '#lib/components/ui/badge';
+	import { Button } from '#lib/components/ui/button';
 	import { Inbox, Cpu, MemoryStick, HardDrive, Terminal, X } from '@lucide/svelte';
 
 	let { items = [], userId, form }: { items: LeaseInstance[]; userId: string; form?: { id?: string; ownerError?: string; ownerEmails?: string } | null } = $props();

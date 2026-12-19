@@ -1,17 +1,17 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { adminPb, canAccessInstance } from "$lib/server/instance-owners";
+import { adminPb, canAccessInstance } from "#lib/server/instance-owners";
 import {
   resolveProxmoxGuest,
   ProxmoxGuestNotFoundError,
-} from "$lib/server/proxmox-guest";
-import { readProxmoxIp } from "$lib/server/proxmox-ip";
-import { writeAuditLog } from "$lib/server/audit-log";
+} from "#lib/server/proxmox-guest";
+import { readProxmoxIp } from "#lib/server/proxmox-ip";
+import { writeAuditLog } from "#lib/server/audit-log";
 import {
   getInstanceWithInfra,
   updateInstanceInfra,
-} from "$lib/server/instance-infra";
-import { jsonErrorResponse } from "$lib/server/error";
+} from "#lib/server/instance-infra";
+import { jsonErrorResponse } from "#lib/server/error";
 
 export const GET: RequestHandler = async (event) => {
   const { url, locals } = event;

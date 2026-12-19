@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
-import { proxmox } from "$lib/proxmox";
-import type { LeaseInstance } from "$lib/types";
+import { proxmox } from "#lib/proxmox";
+import type { LeaseInstance } from "#lib/types";
 import type { resolveProxmoxGuest } from "./proxmox-guest";
 
 type Guest = Awaited<ReturnType<typeof resolveProxmoxGuest>>;

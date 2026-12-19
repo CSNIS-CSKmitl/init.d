@@ -86,7 +86,7 @@ function guestAPI({
       fetch: () => assert.fail("No network in tests"),
     },
     dotenv: { config() {} },
-    "$static/constant": { CT_ID: new Map(), VM_ID: new Map() },
+    "#static/constant": { CT_ID: new Map(), VM_ID: new Map() },
     "./discord": {},
     "./server/instance-lifecycle": {},
     "./server/proxmox-tasks.mjs": taskHelpers,
@@ -168,7 +168,7 @@ function adminActions(
       fail: (status, data) => ({ status, data }),
       redirect() {},
     },
-    "$lib/proxmox": {
+    "#lib/proxmox": {
       provisioningProgress: new Map(),
       removeProxmoxInstance: async () => {
         removed = true;
@@ -186,22 +186,22 @@ function adminActions(
         provisioned.push({ id, detail, network, storage, targetNode, vmid });
       },
     },
-    "$lib/discord": { sendDiscordNotification: notify },
+    "#lib/discord": { sendDiscordNotification: notify },
     pocketbase: {},
-    "$env/dynamic/private": { env: {} },
-    "$lib/server/env": {
+    "node:process": { env: {} },
+    "#lib/server/env": {
       requiredEnv: () =>
         assert.fail("No production credentials in action tests"),
     },
-    "$lib/server/instance-owners": { adminPb: async () => pb },
-    "$lib/server/instance-lifecycle": {
+    "#lib/server/instance-owners": { adminPb: async () => pb },
+    "#lib/server/instance-lifecycle": {
       instanceIsBusy: () => false,
       instanceIsDeleted: (record) =>
         record.status === "deleted" || record.provision_state === "deleted",
       deleteInstance: async (_pb, _record, remove) => remove(),
     },
     "node:net": { isIP },
-    "$lib/server/instance-infra": {
+    "#lib/server/instance-infra": {
       getInstanceWithInfra: async (_pb, id) => ({
         ...lease,
         status: "completed",
@@ -210,7 +210,7 @@ function adminActions(
       }),
       updateInstanceInfra: async () => {},
     },
-    "$lib/server/audit-log": {
+    "#lib/server/audit-log": {
       writeInstanceAdminAction: async () => {},
     },
   }).actions;

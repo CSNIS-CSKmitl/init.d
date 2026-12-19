@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type RFB from '@novnc/novnc';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button';
 
 	let { wsUrl, password, onRetry }: { wsUrl: string; password: string; onRetry: () => void } = $props();
 	let screen: HTMLDivElement;

@@ -229,7 +229,7 @@ test("background recovery reads the existing VM and completes once without any V
         fetch: () => assert.fail("No external network"),
       },
       dotenv: { config() {} },
-      "$static/constant": { CT_ID: new Map(), VM_ID: new Map() },
+      "#static/constant": { CT_ID: new Map(), VM_ID: new Map() },
       "./discord": {
         sendDiscordNotification: async (type) => {
           assert.equal(type, "completed");

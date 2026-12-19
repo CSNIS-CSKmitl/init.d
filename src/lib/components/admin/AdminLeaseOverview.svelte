@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { LeaseInstance } from "$lib/types";
-	import { passionGroupName, creatorEmail, creatorName } from "$lib/types";
-	import { toast } from "$lib/toast";
-	import { extractErrorMessage } from "$lib/error";
-	import { cn } from "$lib/utils";
-	import * as Alert from "$lib/components/ui/alert";
+	import type { LeaseInstance } from "#lib/types";
+	import { passionGroupName, creatorEmail, creatorName } from "#lib/types";
+	import { toast } from "#lib/toast";
+	import { extractErrorMessage } from "#lib/error";
+	import { cn } from "#lib/utils";
+	import * as Alert from "#lib/components/ui/alert";
 	import {
 		Cpu,
 		MemoryStick,

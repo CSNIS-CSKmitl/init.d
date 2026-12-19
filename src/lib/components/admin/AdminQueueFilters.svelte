@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as Tabs from "$lib/components/ui/tabs";
-	import type { AdminStatusFilter, AdminTypeFilter } from "$lib/admin-stats";
+	import * as Tabs from "#lib/components/ui/tabs";
+	import type { AdminStatusFilter, AdminTypeFilter } from "#lib/admin-stats";
 
 	let {
 		searchQuery = $bindable(""),

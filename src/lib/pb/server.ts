@@ -4,7 +4,7 @@
 
 import PocketBase from "pocketbase";
 import type { RecordModel } from "pocketbase";
-import { requiredEnv } from "$lib/server/env";
+import { requiredEnv } from "#lib/server/env";
 import type { RequestEvent } from "@sveltejs/kit";
 import { AUTH_COOKIE } from "../constants";
 

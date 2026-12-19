@@ -1,15 +1,15 @@
 <script lang="ts">
-	import type { LeaseInstance, InstanceType } from "$lib/types";
+	import type { LeaseInstance, InstanceType } from "#lib/types";
 	import { untrack } from "svelte";
 	import { enhance } from "$app/forms";
-	import { toast } from "$lib/toast";
-	import { extractErrorMessage } from "$lib/error";
-	import { cn } from "$lib/utils";
-	import * as Field from "$lib/components/ui/field";
-	import { Button } from "$lib/components/ui/button";
-	import { Input } from "$lib/components/ui/input";
-	import { Separator } from "$lib/components/ui/separator";
-	import { TypeableDropdown } from "$lib/components/ui/combobox";
+	import { toast } from "#lib/toast";
+	import { extractErrorMessage } from "#lib/error";
+	import { cn } from "#lib/utils";
+	import * as Field from "#lib/components/ui/field";
+	import { Button } from "#lib/components/ui/button";
+	import { Input } from "#lib/components/ui/input";
+	import { Separator } from "#lib/components/ui/separator";
+	import { TypeableDropdown } from "#lib/components/ui/combobox";
 	import { Settings2, Network, RotateCcw, Trash2, Loader2 } from "@lucide/svelte";
 	import { NETWORK_PRESETS, enhanceWithToast } from "./lease-detail-helpers";
 

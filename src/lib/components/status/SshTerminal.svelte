@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount, onDestroy } from "svelte";
 	import { Play, ShieldAlert, KeyRound } from "@lucide/svelte";
-	import * as Card from "$lib/components/ui/card";
-	import * as Field from "$lib/components/ui/field";
-	import * as Alert from "$lib/components/ui/alert";
-	import { Input } from "$lib/components/ui/input";
-	import { Textarea } from "$lib/components/ui/textarea";
-	import { Button } from "$lib/components/ui/button";
+	import * as Card from "#lib/components/ui/card";
+	import * as Field from "#lib/components/ui/field";
+	import * as Alert from "#lib/components/ui/alert";
+	import { Input } from "#lib/components/ui/input";
+	import { Textarea } from "#lib/components/ui/textarea";
+	import { Button } from "#lib/components/ui/button";
 	import "@xterm/xterm/css/xterm.css";
 
 	let {

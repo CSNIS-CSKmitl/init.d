@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import { extractErrorInfo } from "$lib/error";
-	import { toast } from "$lib/toast";
-	import { Button } from "$lib/components/ui/button";
-	import * as Card from "$lib/components/ui/card";
-	import { Badge } from "$lib/components/ui/badge";
+	import { extractErrorInfo } from "#lib/error";
+	import { toast } from "#lib/toast";
+	import { Button } from "#lib/components/ui/button";
+	import * as Card from "#lib/components/ui/card";
+	import { Badge } from "#lib/components/ui/badge";
 	import { AlertTriangle, ArrowLeft, Copy, Home, RotateCcw } from "@lucide/svelte";
 
 	const status = $derived(page.status || 500);

@@ -1,5 +1,5 @@
-import { toast } from "$lib/toast";
-import { extractErrorMessage } from "$lib/error";
+import { toast } from "#lib/toast";
+import { extractErrorMessage } from "#lib/error";
 
 export const NETWORK_PRESETS = [
   { bridge: "vmbr1", vlanTag: "15", label: "สำหรับคนขอใช้ VM/CT" },

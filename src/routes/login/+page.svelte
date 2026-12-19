@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { LogIn, AlertCircle, User, Lock, KeyRound } from "@lucide/svelte";
 	import { enhance } from "$app/forms";
-	import { pbBrowser } from "$lib/pb/client";
-	import { toast } from "$lib/toast";
-	import { extractErrorInfo, extractErrorMessage } from "$lib/error";
+	import { pbBrowser } from "#lib/pb/client";
+	import { toast } from "#lib/toast";
+	import { extractErrorInfo, extractErrorMessage } from "#lib/error";
 	import type { ActionData } from "./$types";
-	import { Button } from "$lib/components/ui/button";
-	import { Input } from "$lib/components/ui/input";
-	import * as Field from "$lib/components/ui/field";
-	import * as Alert from "$lib/components/ui/alert";
-	import { Separator } from "$lib/components/ui/separator";
-	import { Spinner } from "$lib/components/ui/spinner";
+	import { Button } from "#lib/components/ui/button";
+	import { Input } from "#lib/components/ui/input";
+	import * as Field from "#lib/components/ui/field";
+	import * as Alert from "#lib/components/ui/alert";
+	import { Separator } from "#lib/components/ui/separator";
+	import { Spinner } from "#lib/components/ui/spinner";
 
 	let { form }: { form: ActionData } = $props();
 

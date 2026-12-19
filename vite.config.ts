@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import adapter from "@sveltejs/adapter-node";
 import tailwindcss from "@tailwindcss/vite";
 import { sveltekit } from "@sveltejs/kit/vite";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, loadEnv } from "vite";
 import path from "path";
 import WebSocket, { WebSocketServer } from "ws";
@@ -17,6 +20,9 @@ import {
 import { createHostVerifier } from "./src/lib/server/ssh-hostkeys.mjs";
 
 export default defineConfig(({ mode }) => {
+  const pkg = JSON.parse(
+    readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+  );
   // Load .env for the development WebSocket server.
   const env = loadEnv(mode, process.cwd(), "");
   const proxmoxHost = env.PROXMOX_HOST || "localhost";
@@ -25,7 +31,17 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       tailwindcss(),
-      sveltekit(),
+      sveltekit({
+        preprocess: vitePreprocess(),
+        compilerOptions: {
+          runes: ({ filename }) =>
+            filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
+        },
+        adapter: adapter(),
+        version: {
+          name: pkg.version,
+        },
+      }),
       {
         name: "instance-node-sync",
         apply: "serve",

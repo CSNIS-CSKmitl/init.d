@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { AdminTimeRange, AdminTrendBucket } from '$lib/admin-stats';
-	import { ADMIN_TIME_RANGES } from '$lib/admin-stats';
+	import type { AdminTimeRange, AdminTrendBucket } from '#lib/admin-stats';
+	import { ADMIN_TIME_RANGES } from '#lib/admin-stats';
 
 	let {
 		buckets = [],

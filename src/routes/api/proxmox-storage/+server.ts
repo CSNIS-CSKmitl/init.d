@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { getProxmoxClusterNodes, getProxmoxNodeStorage } from "$lib/proxmox";
-import { jsonErrorResponse } from "$lib/server/error";
+import { getProxmoxClusterNodes, getProxmoxNodeStorage } from "#lib/proxmox";
+import { jsonErrorResponse } from "#lib/server/error";
 
 export const GET: RequestHandler = async (event) => {
   const { url, locals } = event;

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { LeaseInstance } from "$lib/types";
-	import { Button } from "$lib/components/ui/button";
+	import type { LeaseInstance } from "#lib/types";
+	import { Button } from "#lib/components/ui/button";
 	import { MonitorPlay, SquareTerminal } from "@lucide/svelte";
 
 	let {

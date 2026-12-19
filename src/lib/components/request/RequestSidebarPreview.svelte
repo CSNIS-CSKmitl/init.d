@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Card from "$lib/components/ui/card";
-	import { Button } from "$lib/components/ui/button";
-	import { Spinner } from "$lib/components/ui/spinner";
+	import * as Card from "#lib/components/ui/card";
+	import { Button } from "#lib/components/ui/button";
+	import { Spinner } from "#lib/components/ui/spinner";
 
 	let {
 		hostname = "",

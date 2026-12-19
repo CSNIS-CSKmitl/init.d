@@ -10,8 +10,8 @@
 		HardDrive
 	} from "@lucide/svelte";
 	import { page } from "$app/state";
-	import { Button } from "$lib/components/ui/button";
-	import * as Card from "$lib/components/ui/card";
+	import { Button } from "#lib/components/ui/button";
+	import * as Card from "#lib/components/ui/card";
 
 	const user = $derived(page.data.user);
 	const isAdmin = $derived(

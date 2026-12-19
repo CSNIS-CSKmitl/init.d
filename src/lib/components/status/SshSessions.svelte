@@ -1,6 +1,6 @@
 <script lang="ts">
 	import SshTerminal from './SshTerminal.svelte';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button';
 	import { Plus, X } from '@lucide/svelte';
 
 	let { instanceId, defaultHost, defaultIP, defaultUsername = 'root' }: {

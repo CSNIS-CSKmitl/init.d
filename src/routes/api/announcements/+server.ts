@@ -1,8 +1,8 @@
 import { json } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
-import { loadAnnouncements } from "$lib/server/announcements";
-import { adminPb } from "$lib/server/instance-owners";
-import { jsonErrorResponse } from "$lib/server/error";
+import { loadAnnouncements } from "#lib/server/announcements";
+import { adminPb } from "#lib/server/instance-owners";
+import { jsonErrorResponse } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async (event) => {

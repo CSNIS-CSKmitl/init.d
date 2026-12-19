@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { InstanceMetrics } from "$lib/types";
-	import { Button } from "$lib/components/ui/button";
-	import { Spinner } from "$lib/components/ui/spinner";
+	import type { InstanceMetrics } from "#lib/types";
+	import { Button } from "#lib/components/ui/button";
+	import { Spinner } from "#lib/components/ui/spinner";
 	import {
 		RefreshCw,
 		Terminal,

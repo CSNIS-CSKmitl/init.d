@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { Preset } from '$lib/presets';
+	import type { Preset } from '#lib/presets';
 	import { TriangleAlert, Search, X } from '@lucide/svelte';
-	import { Input } from '$lib/components/ui/input';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import * as Alert from '$lib/components/ui/alert';
-	import * as Field from '$lib/components/ui/field';
+	import { Input } from '#lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button';
+	import { Badge } from '#lib/components/ui/badge';
+	import * as Alert from '#lib/components/ui/alert';
+	import * as Field from '#lib/components/ui/field';
 
 	let {
 		presets = [],

@@ -151,7 +151,7 @@ function notificationModule(deliver) {
   const module = { exports: {} };
   const messages = [];
   const dependencies = {
-    "$env/dynamic/private": { env: { DISCORD_WEBHOOK_URL: webhook } },
+    "node:process": { env: { DISCORD_WEBHOOK_URL: webhook } },
     "./types": {
       creatorName: (item) => item.name,
       creatorEmail: (item) => item.email,

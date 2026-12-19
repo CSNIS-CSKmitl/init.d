@@ -1,14 +1,14 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import type { InstanceMetricPoint, InstanceMetrics } from "$lib/types";
-import { proxmox } from "$lib/proxmox";
-import { canAccessInstance } from "$lib/server/instance-owners";
+import type { InstanceMetricPoint, InstanceMetrics } from "#lib/types";
+import { proxmox } from "#lib/proxmox";
+import { canAccessInstance } from "#lib/server/instance-owners";
 import {
   resolveProxmoxGuest,
   ProxmoxGuestNotFoundError,
-} from "$lib/server/proxmox-guest";
-import { getInstanceWithInfra } from "$lib/server/instance-infra";
-import { jsonErrorResponse, logError } from "$lib/server/error";
+} from "#lib/server/proxmox-guest";
+import { getInstanceWithInfra } from "#lib/server/instance-infra";
+import { jsonErrorResponse, logError } from "#lib/server/error";
 
 const timeframes = ["live", "hour", "day", "week", "month", "year"] as const;
 

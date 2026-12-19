@@ -1,6 +1,6 @@
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import { fetch, Agent } from "undici";
-import type { LeaseInstance } from "$lib/types";
+import type { LeaseInstance } from "#lib/types";
 
 type Guest = {
   vmid: number;

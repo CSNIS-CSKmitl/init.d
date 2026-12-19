@@ -1,6 +1,6 @@
 import type { RequestEvent } from "@sveltejs/kit";
 import { adminPb } from "./instance-owners";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import { resolveClientIp } from "./client-ip.mjs";
 
 export type AuditAction =

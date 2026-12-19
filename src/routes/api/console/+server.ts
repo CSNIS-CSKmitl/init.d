@@ -1,17 +1,17 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { env } from "$env/dynamic/private";
-import { getProxmoxTermTicket, getProxmoxVncTicket } from "$lib/proxmox";
-import type { LeaseInstance } from "$lib/types";
-import { canAccessInstance } from "$lib/server/instance-owners";
+import { env } from "node:process";
+import { getProxmoxTermTicket, getProxmoxVncTicket } from "#lib/proxmox";
+import type { LeaseInstance } from "#lib/types";
+import { canAccessInstance } from "#lib/server/instance-owners";
 import {
   resolveProxmoxGuest,
   ProxmoxGuestNotFoundError,
-} from "$lib/server/proxmox-guest";
-import { createConsoleGrant } from "$lib/server/console-grant.mjs";
-import { writeAuditLog } from "$lib/server/audit-log";
-import { getInstanceWithInfra } from "$lib/server/instance-infra";
-import { jsonErrorResponse } from "$lib/server/error";
+} from "#lib/server/proxmox-guest";
+import { createConsoleGrant } from "#lib/server/console-grant.mjs";
+import { writeAuditLog } from "#lib/server/audit-log";
+import { getInstanceWithInfra } from "#lib/server/instance-infra";
+import { jsonErrorResponse } from "#lib/server/error";
 
 export const POST: RequestHandler = async (event) => {
   const { request, locals, cookies, url } = event;

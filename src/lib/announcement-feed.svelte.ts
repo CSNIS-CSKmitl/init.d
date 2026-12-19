@@ -1,5 +1,5 @@
-import type { PublicAnnouncement } from "$lib/announcements";
-import { extractErrorMessage } from "$lib/error";
+import type { PublicAnnouncement } from "#lib/announcements";
+import { extractErrorMessage } from "#lib/error";
 export class AnnouncementFeed {
   items = $state<PublicAnnouncement[]>([]);
   selected = $state<PublicAnnouncement | null>(null);

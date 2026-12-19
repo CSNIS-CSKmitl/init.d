@@ -1,5 +1,5 @@
 import type PocketBase from "pocketbase";
-import type { PublicAnnouncement } from "$lib/announcements";
+import type { PublicAnnouncement } from "#lib/announcements";
 export async function loadAnnouncements(
   pb: PocketBase,
   site: "initd" | "printer",

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { LeaseInstance } from "$lib/types";
+	import type { LeaseInstance } from "#lib/types";
 	import {
 		SshSessions,
 		ProxmoxTerminal,
 		ProxmoxVnc,
-	} from "$lib/components/status";
-	import * as Dialog from "$lib/components/ui/dialog";
-	import { Button } from "$lib/components/ui/button";
+	} from "#lib/components/status";
+	import * as Dialog from "#lib/components/ui/dialog";
+	import { Button } from "#lib/components/ui/button";
 	import { Terminal } from "@lucide/svelte";
 
 	let {

@@ -1,18 +1,18 @@
 // SvelteKit server hook — runs on every request.
 // Resolves the authenticated `users` record into `event.locals.user`.
 
-import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit";
-import { building, dev } from "$app/environment";
-import { startProvisioningRecovery } from "$lib/proxmox";
-import { startNightlyIpRefresh } from "$lib/server/nightly-ip-refresh";
-import { createPb } from "$lib/pb/server";
-import { createHandleError, generateRequestId } from "$lib/server/error";
-import type { UserRole } from "$lib/types";
+import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit/hooks";
+import { building, dev } from "$app/env";
+import { startProvisioningRecovery } from "#lib/proxmox";
+import { startNightlyIpRefresh } from "#lib/server/nightly-ip-refresh";
+import { createPb } from "#lib/pb/server";
+import { createHandleError, generateRequestId } from "#lib/server/error";
+import type { UserRole } from "#lib/types";
 import {
   isDocumentRequest,
   writeServiceAccessLog,
-} from "$lib/server/service-access-log";
-import { getUserRoles, isInitDAdmin } from "$lib/roles";
+} from "#lib/server/service-access-log";
+import { getUserRoles, isInitDAdmin } from "#lib/roles";
 
 export const init: ServerInit = () => {
   if (!building && !dev) startProvisioningRecovery();

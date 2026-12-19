@@ -1,7 +1,7 @@
 import { adminPb } from "./instance-owners";
 import { resolveProxmoxGuest } from "./proxmox-guest";
 import { readProxmoxIp } from "./proxmox-ip";
-import type { LeaseInstance } from "$lib/types";
+import type { LeaseInstance } from "#lib/types";
 import { attachInfraToInstances, updateInstanceInfra } from "./instance-infra";
 
 let started = false;

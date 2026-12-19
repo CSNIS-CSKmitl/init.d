@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { enhance } from "$app/forms";
-	import { toast } from "$lib/toast";
-	import { extractErrorInfo, extractErrorMessage } from "$lib/error";
-	import type { InstanceMetricPoint, InstanceMetrics, LeaseInstance } from "$lib/types";
-	import { appendLiveMetricPoint, liveMetricPoint, METRICS_POLL_MS } from "$lib/instance-metrics";
-	import { passionGroupName } from "$lib/types";
-	import * as Dialog from "$lib/components/ui/dialog";
-	import { Badge } from "$lib/components/ui/badge";
-	import { Button } from "$lib/components/ui/button";
+	import { toast } from "#lib/toast";
+	import { extractErrorInfo, extractErrorMessage } from "#lib/error";
+	import type { InstanceMetricPoint, InstanceMetrics, LeaseInstance } from "#lib/types";
+	import { appendLiveMetricPoint, liveMetricPoint, METRICS_POLL_MS } from "#lib/instance-metrics";
+	import { passionGroupName } from "#lib/types";
+	import * as Dialog from "#lib/components/ui/dialog";
+	import { Badge } from "#lib/components/ui/badge";
+	import { Button } from "#lib/components/ui/button";
 	import OwnerManager from "./OwnerManager.svelte";
 	import InstancePowerToolbar, { type PowerAction } from "./InstancePowerToolbar.svelte";
 	import InstanceMetricsGrid from "./InstanceMetricsGrid.svelte";

@@ -20,7 +20,7 @@ function loadProxmox(api) {
       fetch: () => assert.fail("No external network in tests"),
     },
     dotenv: { config() {} },
-    "$static/constant": {
+    "#static/constant": {
       CT_ID: new Map(),
       VM_ID: new Map([["ubuntu-24.04", 20002]]),
     },

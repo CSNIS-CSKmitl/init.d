@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { InstanceMetricPoint, InstanceMetrics } from "$lib/types";
+	import type { InstanceMetricPoint, InstanceMetrics } from "#lib/types";
 	import MetricChart from "./MetricChart.svelte";
 
 	let {

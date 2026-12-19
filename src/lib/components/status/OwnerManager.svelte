@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { toast } from '$lib/toast';
-	import type { LeaseInstance } from '$lib/types';
-	import * as Field from '$lib/components/ui/field';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { Button } from '$lib/components/ui/button';
+	import { toast } from '#lib/toast';
+	import type { LeaseInstance } from '#lib/types';
+	import * as Field from '#lib/components/ui/field';
+	import { Textarea } from '#lib/components/ui/textarea';
+	import { Button } from '#lib/components/ui/button';
 
 	let { item, userId, form }: {
 		item: LeaseInstance;

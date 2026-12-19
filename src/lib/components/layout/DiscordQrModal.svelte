@@ -1,8 +1,8 @@
 <script lang="ts">
 	import QRCode from "qrcode";
-	import { toast } from "$lib/toast";
-	import * as Dialog from "$lib/components/ui/dialog";
-	import { Button } from "$lib/components/ui/button";
+	import { toast } from "#lib/toast";
+	import * as Dialog from "#lib/components/ui/dialog";
+	import { Button } from "#lib/components/ui/button";
 	import { Check, Copy, ExternalLink, MessageSquare } from "@lucide/svelte";
 
 	let {

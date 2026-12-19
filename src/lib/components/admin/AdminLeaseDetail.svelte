@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { LeaseInstance, InstanceType } from "$lib/types";
+	import type { LeaseInstance, InstanceType } from "#lib/types";
 	import { enhance } from "$app/forms";
-	import { extractErrorMessage } from "$lib/error";
-	import { leaseBadgeStatus, leaseNeedsResolve } from "$lib/leaseStatus";
-	import * as Field from "$lib/components/ui/field";
-	import { Button } from "$lib/components/ui/button";
-	import { Input } from "$lib/components/ui/input";
-	import { Separator } from "$lib/components/ui/separator";
+	import { extractErrorMessage } from "#lib/error";
+	import { leaseBadgeStatus, leaseNeedsResolve } from "#lib/leaseStatus";
+	import * as Field from "#lib/components/ui/field";
+	import { Button } from "#lib/components/ui/button";
+	import { Input } from "#lib/components/ui/input";
+	import { Separator } from "#lib/components/ui/separator";
 	import { Rocket } from "@lucide/svelte";
 	import { enhanceWithToast } from "./lease-detail-helpers";
 	import AdminLeaseOverview from "./AdminLeaseOverview.svelte";

@@ -11,15 +11,15 @@ import type {
   LeaseInstance,
   NetworkType,
   PassionGroupRef,
-} from "$lib/types";
-import { fetchPresets } from "$lib/presets";
-import { getInstanceWithInfra } from "$lib/server/instance-infra";
+} from "#lib/types";
+import { fetchPresets } from "#lib/presets";
+import { getInstanceWithInfra } from "#lib/server/instance-infra";
 import {
   adminPb,
   addOwnerEmails,
   resolveOwnerIds,
-} from "$lib/server/instance-owners";
-import { sendDiscordNotification } from "$lib/discord";
+} from "#lib/server/instance-owners";
+import { sendDiscordNotification } from "#lib/discord";
 
 const TYPES: InstanceType[] = ["vm", "container"];
 const NETWORKS: NetworkType[] = ["local", "public"];

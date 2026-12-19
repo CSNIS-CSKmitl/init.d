@@ -2,10 +2,10 @@ import { json, redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import crypto from "node:crypto";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { requiredEnv } from "$lib/server/env";
-import { AUTH_COOKIE } from "$lib/constants";
-import { jsonErrorResponse } from "$lib/server/error";
+import { env } from "node:process";
+import { requiredEnv } from "#lib/server/env";
+import { AUTH_COOKIE } from "#lib/constants";
+import { jsonErrorResponse } from "#lib/server/error";
 
 const DEFAULT_STUDENT_TYPE_ID = "000000000000001";
 const DEFAULT_OIDC_USERINFO_URL =

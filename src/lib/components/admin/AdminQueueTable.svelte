@@ -1,25 +1,25 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { toast } from "$lib/toast";
-  import { extractErrorInfo } from "$lib/error";
-  import type { LeaseInstance } from "$lib/types";
-  import { passionGroupName, creatorEmail, creatorName } from "$lib/types";
-  import { leaseBadgeStatus } from "$lib/leaseStatus";
+  import { toast } from "#lib/toast";
+  import { extractErrorInfo } from "#lib/error";
+  import type { LeaseInstance } from "#lib/types";
+  import { passionGroupName, creatorEmail, creatorName } from "#lib/types";
+  import { leaseBadgeStatus } from "#lib/leaseStatus";
   import AdminLeaseDetail from "./AdminLeaseDetail.svelte";
   import AdminQueueFilters from "./AdminQueueFilters.svelte";
   import AdminQueueRow from "./AdminQueueRow.svelte";
   import AdminConsoleDialog from "./AdminConsoleDialog.svelte";
-  import { InstanceDashboard } from "$lib/components/status";
-  import * as Table from "$lib/components/ui/table";
-  import * as Dialog from "$lib/components/ui/dialog";
-  import * as Empty from "$lib/components/ui/empty";
-  import { Button } from "$lib/components/ui/button";
+  import { InstanceDashboard } from "#lib/components/status";
+  import * as Table from "#lib/components/ui/table";
+  import * as Dialog from "#lib/components/ui/dialog";
+  import * as Empty from "#lib/components/ui/empty";
+  import { Button } from "#lib/components/ui/button";
   import { X, Inbox } from "@lucide/svelte";
   import {
     matchesStatusFilter,
     type AdminStatusFilter,
     type AdminTypeFilter,
-  } from "$lib/admin-stats";
+  } from "#lib/admin-stats";
 
   // ---------------------------------------------------------------------
   // Console / SSH — a genuine full-takeover terminal session, so this one

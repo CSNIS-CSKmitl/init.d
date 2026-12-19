@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { LeaseStatus } from "$lib/types";
-	import { Badge } from "$lib/components/ui/badge";
+	import type { LeaseStatus } from "#lib/types";
+	import { Badge } from "#lib/components/ui/badge";
 	import { CheckCircle2, CircleDashed, CircleX, Trash2, LoaderCircle } from "@lucide/svelte";
 
 	let { status }: { status: LeaseStatus | 'provisioning' } = $props();

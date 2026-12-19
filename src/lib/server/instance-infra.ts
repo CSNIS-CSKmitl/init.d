@@ -1,5 +1,5 @@
 import type PocketBase from "pocketbase";
-import type { LeaseInstance } from "$lib/types";
+import type { LeaseInstance } from "#lib/types";
 import { adminPb } from "./instance-owners";
 
 export interface InstanceInfraRecord {

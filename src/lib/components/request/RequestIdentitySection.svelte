@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Field from "$lib/components/ui/field";
-	import * as Select from "$lib/components/ui/select";
-	import * as ToggleGroup from "$lib/components/ui/toggle-group";
-	import { Input } from "$lib/components/ui/input";
-	import { Textarea } from "$lib/components/ui/textarea";
+	import * as Field from "#lib/components/ui/field";
+	import * as Select from "#lib/components/ui/select";
+	import * as ToggleGroup from "#lib/components/ui/toggle-group";
+	import { Input } from "#lib/components/ui/input";
+	import { Textarea } from "#lib/components/ui/textarea";
 
 	let {
 		email,

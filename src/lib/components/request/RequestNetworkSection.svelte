@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Field from "$lib/components/ui/field";
-	import * as ToggleGroup from "$lib/components/ui/toggle-group";
-	import { Input } from "$lib/components/ui/input";
+	import * as Field from "#lib/components/ui/field";
+	import * as ToggleGroup from "#lib/components/ui/toggle-group";
+	import { Input } from "#lib/components/ui/input";
 	import { Lock, Globe } from "@lucide/svelte";
 
 	let {

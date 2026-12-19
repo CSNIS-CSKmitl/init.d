@@ -2,21 +2,21 @@
 
 import { redirect, error, fail } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
-import type { LeaseInstance } from "$lib/types";
+import type { LeaseInstance } from "#lib/types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { requiredEnv } from "$lib/server/env";
+import { env } from "node:process";
+import { requiredEnv } from "#lib/server/env";
 import {
   addOwnerEmails,
   adminPb,
   canManageOwners,
   resolveOwnerIds,
-} from "$lib/server/instance-owners";
-import { getTimedOutTaskProgress } from "$lib/proxmox";
+} from "#lib/server/instance-owners";
+import { getTimedOutTaskProgress } from "#lib/proxmox";
 import {
   attachInfraToInstances,
   getInstanceWithInfra,
-} from "$lib/server/instance-infra";
+} from "#lib/server/instance-infra";
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) throw redirect(303, "/login");

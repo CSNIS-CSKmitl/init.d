@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
+	import { browser } from '$app/env';
+	import * as Dialog from '#lib/components/ui/dialog';
+	import { Badge } from '#lib/components/ui/badge';
+	import { Button } from '#lib/components/ui/button';
 	import { Check, Sparkles } from '@lucide/svelte';
-	import { whatsNew } from '$lib/whats-new';
+	import { whatsNew } from '#lib/whats-new';
 
 	let { userId }: { userId: string | null } = $props();
 	let open = $state(false);

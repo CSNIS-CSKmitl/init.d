@@ -1,20 +1,20 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { pbBrowser } from '$lib/pb/client';
-	import type { LeaseInstance } from '$lib/types';
+	import { pbBrowser } from '#lib/pb/client';
+	import type { LeaseInstance } from '#lib/types';
 	import { untrack } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
-	import { toast } from '$lib/toast';
-	import { extractErrorMessage } from '$lib/error';
-	import { AdminStats, AdminQueueTable } from '$lib/components/admin';
-	import { Badge } from '$lib/components/ui/badge';
+	import { toast } from '#lib/toast';
+	import { extractErrorMessage } from '#lib/error';
+	import { AdminStats, AdminQueueTable } from '#lib/components/admin';
+	import { Badge } from '#lib/components/ui/badge';
 	import {
 		computeAdminStats,
 		filterInstancesByTimeRange,
 		type AdminStatusFilter,
 		type AdminTimeRange,
 		type AdminTypeFilter
-	} from '$lib/admin-stats';
+	} from '#lib/admin-stats';
 
 	let {
 		data,

@@ -1,5 +1,5 @@
-import { env } from "$env/dynamic/private";
-import { jsonErrorResponse } from "$lib/server/error";
+import { env } from "node:process";
+import { jsonErrorResponse } from "#lib/server/error";
 import type { RequestHandler } from "./$types";
 
 export const trailingSlash = "ignore";

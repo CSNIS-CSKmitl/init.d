@@ -3,8 +3,8 @@ import type { RequestHandler } from "./$types";
 import {
   getProxmoxGuestNetwork,
   getProxmoxNodeBridges,
-} from "$lib/proxmox";
-import { jsonErrorResponse } from "$lib/server/error";
+} from "#lib/proxmox";
+import { jsonErrorResponse } from "#lib/server/error";
 
 export const GET: RequestHandler = async (event) => {
   const { url, locals } = event;

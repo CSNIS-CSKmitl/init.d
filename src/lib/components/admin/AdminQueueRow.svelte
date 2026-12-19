@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { LeaseInstance } from "$lib/types";
-	import { passionGroupName, creatorEmail } from "$lib/types";
-	import { cn } from "$lib/utils";
-	import type { LeaseBadgeStatus } from "$lib/leaseStatus";
-	import * as Table from "$lib/components/ui/table";
-	import { Button } from "$lib/components/ui/button";
-	import { Badge } from "$lib/components/ui/badge";
+	import type { LeaseInstance } from "#lib/types";
+	import { passionGroupName, creatorEmail } from "#lib/types";
+	import { cn } from "#lib/utils";
+	import type { LeaseBadgeStatus } from "#lib/leaseStatus";
+	import * as Table from "#lib/components/ui/table";
+	import { Button } from "#lib/components/ui/button";
+	import { Badge } from "#lib/components/ui/badge";
 	import { MessageSquareText, ChevronRight, ChevronDown } from "@lucide/svelte";
 
 	const statusMeta: Record<LeaseBadgeStatus, { label: string }> = {

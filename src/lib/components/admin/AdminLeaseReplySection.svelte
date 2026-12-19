@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { LeaseInstance } from "$lib/types";
+	import type { LeaseInstance } from "#lib/types";
 	import { untrack } from "svelte";
 	import { enhance } from "$app/forms";
-	import { Button } from "$lib/components/ui/button";
-	import { Textarea } from "$lib/components/ui/textarea";
+	import { Button } from "#lib/components/ui/button";
+	import { Textarea } from "#lib/components/ui/textarea";
 	import { MessageSquareText } from "@lucide/svelte";
 	import { enhanceWithToast } from "./lease-detail-helpers";
 

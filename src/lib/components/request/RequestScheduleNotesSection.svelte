@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as Field from "$lib/components/ui/field";
-	import { Input } from "$lib/components/ui/input";
-	import { Textarea } from "$lib/components/ui/textarea";
-	import { Separator } from "$lib/components/ui/separator";
+	import * as Field from "#lib/components/ui/field";
+	import { Input } from "#lib/components/ui/input";
+	import { Textarea } from "#lib/components/ui/textarea";
+	import { Separator } from "#lib/components/ui/separator";
 
 	let {
 		start_date = $bindable(""),

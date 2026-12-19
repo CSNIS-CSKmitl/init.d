@@ -1,9 +1,9 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
-import { provisioningProgress, getTimedOutTaskProgress } from "$lib/proxmox";
-import { adminPb } from "$lib/server/instance-owners";
-import { jsonErrorResponse } from "$lib/server/error";
-import type { LeaseInstance } from "$lib/types";
+import { provisioningProgress, getTimedOutTaskProgress } from "#lib/proxmox";
+import { adminPb } from "#lib/server/instance-owners";
+import { jsonErrorResponse } from "#lib/server/error";
+import type { LeaseInstance } from "#lib/types";
 
 export const GET: RequestHandler = async (event) => {
   const { locals } = event;
