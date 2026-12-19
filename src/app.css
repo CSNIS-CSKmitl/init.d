@@ -222,3 +222,79 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* CS-KMITL Global UI Feedback & Motion */
+@keyframes csShake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-6px); }
+  32% { transform: translateX(6px); }
+  48% { transform: translateX(-4px); }
+  64% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+
+@keyframes csShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes csPop {
+  0% { transform: scale(0.88); opacity: 0; }
+  65% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.cs-shake {
+  animation: csShake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.cs-pop {
+  animation: csPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cs-field-invalid {
+  border-color: var(--destructive, #dc2626) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive, #dc2626) 22%, transparent) !important;
+}
+
+.cs-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--muted, #e5e7eb) 25%,
+    color-mix(in srgb, var(--muted, #e5e7eb) 50%, var(--card, #ffffff)) 50%,
+    var(--muted, #e5e7eb) 75%
+  );
+  background-size: 200% 100%;
+  animation: csShimmer 1.35s ease-in-out infinite;
+}
+
+button:not(:disabled),
+[role="switch"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+}
+
+button:not(:disabled):active,
+[role="switch"]:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+input,
+textarea,
+select {
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-shake,
+  .cs-pop,
+  .cs-skeleton {
+    animation: none !important;
+  }
+  button:not(:disabled):active,
+  [role="switch"]:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: none !important;
+  }
+}

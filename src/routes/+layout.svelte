@@ -8,12 +8,15 @@
 	import { Navbar, WhatsNewDialog, AnnouncementCenter } from '#lib/components/layout';
 	import { LegalConsent } from '#lib/components/legal';
 	import { ModeWatcher } from 'mode-watcher';
-	import { toasts, dismissToast } from '#lib/toast';
+	import { toasts, dismissToast, toast } from '#lib/toast';
+	import { initGlobalUiFeedback } from '#lib/ui-feedback';
 	import { CheckCircle2, AlertCircle, Info, X } from '@lucide/svelte';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
+
+	$effect(() => initGlobalUiFeedback((msg) => toast.error(msg)));
 	let announcementOpen = $state(false);
 	let showUpdates = $state(false);
 	let legalAccepted = $state(false);
