@@ -19,7 +19,20 @@ export const fallback: RequestHandler = async (event) => {
 
   const url = new URL(request.url);
   // Match the subpath after /api/db
-  let subPath = url.pathname.replace(/^\/api\/db/, "") || "/";
+  let subPath = (url.pathname.replace(/^\/api\/db/, "") || "/").replace(/\/{2,}/g, "/");
+  if (
+    subPath === "/api/collections" ||
+    subPath.startsWith("/api/collections/_superusers") ||
+    subPath.startsWith("/api/_superusers") ||
+    subPath.startsWith("/api/admins") ||
+    subPath.startsWith("/api/settings") ||
+    subPath.startsWith("/api/backups") ||
+    subPath.startsWith("/api/crons") ||
+    subPath.startsWith("/api/filesystem") ||
+    subPath.startsWith("/api/logs")
+  ) {
+    return new Response(null, { status: 404 });
+  }
   // PocketBase admin/oauth redirect strictly requires trailing slash for /_/
   if (subPath === "/_") {
     subPath = "/_/";

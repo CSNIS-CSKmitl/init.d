@@ -11,7 +11,6 @@ const DEFAULT_STUDENT_TYPE_ID = "000000000000001";
 const DEFAULT_OIDC_USERINFO_URL =
   "https://api.science.kmitl.ac.th/iam/oidc2/userinfo";
 const ROLE_MAP: Record<string, string> = {
-  admin: "000000000000000",
   student: "000000000000001",
   students: "000000000000001",
   teacher: "000000000000002",
@@ -19,12 +18,8 @@ const ROLE_MAP: Record<string, string> = {
   staff: "000000000000002",
   guest: "000000000000003",
   guests: "000000000000003",
-  head: "000000000000005",
-  super_admin: "000000000000009",
-  superadmin: "000000000000009",
   reporter: "000000000000010",
   csnis_member: "000000000000011",
-  head_csnis: "000000000000012",
 };
 
 async function fetchOidcUserInfo(
@@ -43,7 +38,7 @@ async function fetchOidcUserInfo(
       console.warn("[auth/oidc] Failed to fetch OIDC userinfo:", err);
     }
   }
-  return meta?.rawUser && typeof meta.rawUser === "object" ? meta.rawUser : null;
+  return null;
 }
 
 function resolveUserTypeId(
@@ -106,25 +101,41 @@ export const POST: RequestHandler = async (event) => {
     }
 
     const identity = await fetchOidcUserInfo(meta);
+    if (identity && identity.email_verified === false) {
+      return jsonErrorResponse(event, {
+        status: 401,
+        code: "OIDC_UNVERIFIED_EMAIL",
+        message: "OIDC email is not verified.",
+      });
+    }
+    const identityEmail = String(identity?.email || "").trim().toLowerCase();
+    const recordEmail = String(record?.email || "").trim().toLowerCase();
+    if (record?.id && identityEmail && recordEmail && identityEmail !== recordEmail) {
+      return jsonErrorResponse(event, {
+        status: 403,
+        code: "ACCOUNT_MISMATCH",
+        message: "OIDC account email does not match PocketBase account.",
+      });
+    }
 
     if (!record?.id && meta?.accessToken) {
-      const email = String(identity?.email || "").trim().toLowerCase();
-      if (email) {
+      if (identityEmail) {
         const service = await createAdminPb();
-        const escaped = email.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
         record = await service
           .collection("users")
-          .getFirstListItem(`email = "${escaped}"`, { expand: "user_type" })
+          .getFirstListItem(service.filter("email = {:email}", { email: identityEmail }), {
+            expand: "user_type",
+          })
           .catch(() => null);
         if (!record) {
           const userTypeId = resolveUserTypeId(identity, null);
           const randomPassword = crypto.randomBytes(24).toString("hex");
           record = await service.collection("users").create(
             {
-              email,
+              email: identityEmail,
               emailVisibility: true,
               verified: true,
-              name: String(identity?.name || email.split("@")[0]),
+              name: String(identity?.name || identityEmail.split("@")[0]),
               password: randomPassword,
               passwordConfirm: randomPassword,
               user_type: [userTypeId],
