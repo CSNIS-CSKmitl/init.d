@@ -60,9 +60,6 @@
     "ws": "^8.21.0"
   },
   "overrides": {
-    "@sveltejs/kit": {
-      "cookie": "0.7.2"
-    },
     "runed": "^0.38.0"
   },
   "imports": {
