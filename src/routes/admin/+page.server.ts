@@ -54,12 +54,11 @@ export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) throw redirect(303, "/login");
   if (locals.user.role !== "admin") throw error(403, "Admin access required.");
 
-  try {
+  const loadAdminData = async () => {
     // Use PocketBase superuser client because regular clients cannot see
     // the email field of other users when emailVisibility is set to false.
     const pbAdmin = new PocketBase(env.POCKETBASE_URL);
     pbAdmin.autoCancellation(false);
-    let loggedIn = false;
     try {
       await pbAdmin
         .collection("_superusers")
@@ -67,8 +66,7 @@ export const load: PageServerLoad = async ({ locals }) => {
           requiredEnv("PB_ADMIN_EMAIL"),
           requiredEnv("PB_ADMIN_PASSWORD"),
         );
-      loggedIn = true;
-    } catch (e) {
+    } catch {
       await pbAdmin.admins.authWithPassword(
         requiredEnv("PB_ADMIN_EMAIL"),
         requiredEnv("PB_ADMIN_PASSWORD"),
@@ -183,13 +181,23 @@ export const load: PageServerLoad = async ({ locals }) => {
       loadedAt: new Date().toISOString(),
       loadError: null,
     };
-  } catch (e) {
-    console.error("admin load failed", e);
-    return {
-      items: [],
-      loadedAt: new Date().toISOString(),
-      loadError: "ไม่สามารถดึงข้อมูลจากฐานข้อมูลได้",
-    };
+  };
+
+  try {
+    return await loadAdminData();
+  } catch (firstErr) {
+    console.warn("admin load first attempt failed, retrying...", firstErr);
+    await new Promise((r) => setTimeout(r, 250));
+    try {
+      return await loadAdminData();
+    } catch (e) {
+      console.error("admin load failed", e);
+      return {
+        items: [],
+        loadedAt: new Date().toISOString(),
+        loadError: "ไม่สามารถดึงข้อมูลจากฐานข้อมูลได้",
+      };
+    }
   }
 };
 
