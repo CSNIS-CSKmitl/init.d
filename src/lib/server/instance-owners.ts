@@ -21,14 +21,34 @@ export function canManageOwners(
   return isAdmin || record.email === userId;
 }
 
+let cachedAdminPb: PocketBase | null = null;
+let adminAuthPromise: Promise<PocketBase> | null = null;
+
 export async function adminPb(): Promise<PocketBase> {
-  const pb = new PocketBase(env.POCKETBASE_URL);
-  pb.autoCancellation(false);
-  await pb.admins.authWithPassword(
-    requiredEnv("PB_ADMIN_EMAIL"),
-    requiredEnv("PB_ADMIN_PASSWORD"),
-  );
-  return pb;
+  if (cachedAdminPb?.authStore.isValid) {
+    return cachedAdminPb;
+  }
+  if (adminAuthPromise) {
+    return adminAuthPromise;
+  }
+
+  adminAuthPromise = (async () => {
+    const pb = cachedAdminPb ?? new PocketBase(env.POCKETBASE_URL);
+    pb.autoCancellation(false);
+    const email = requiredEnv("PB_ADMIN_EMAIL");
+    const password = requiredEnv("PB_ADMIN_PASSWORD");
+    try {
+      await pb.collection("_superusers").authWithPassword(email, password);
+    } catch {
+      await pb.admins.authWithPassword(email, password);
+    }
+    cachedAdminPb = pb;
+    return pb;
+  })().finally(() => {
+    adminAuthPromise = null;
+  });
+
+  return adminAuthPromise;
 }
 
 export async function resolveOwnerIds(
