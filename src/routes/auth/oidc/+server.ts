@@ -4,6 +4,10 @@ import crypto from "node:crypto";
 import PocketBase from "pocketbase";
 import { env } from "node:process";
 import { requiredEnv } from "#lib/server/env";
+import {
+  isAdminOrSuperadmin,
+  syncMissingStaffNames,
+} from "#lib/server/iam-staff-sync";
 import { AUTH_COOKIE } from "#lib/constants";
 import { jsonErrorResponse } from "#lib/server/error";
 
@@ -179,6 +183,10 @@ export const POST: RequestHandler = async (event) => {
         maxAge: 60 * 60 * 24 * 7,
       },
     );
+    if (isAdminOrSuperadmin(record, identity)) {
+      void syncMissingStaffNames(createAdminPb);
+    }
+
     return json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (cause) {
     return jsonErrorResponse(event, {
