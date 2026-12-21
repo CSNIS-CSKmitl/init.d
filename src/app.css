@@ -298,3 +298,109 @@ select {
     transform: none !important;
   }
 }
+
+/* === Global Typography & Micro-interactions Polish === */
+:root {
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+button,
+a,
+[role="button"] {
+  transition:
+    transform 0.22s var(--ease-spring),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s var(--ease-spring),
+    color 0.2s ease;
+}
+
+button:active,
+[role="button"]:active {
+  transform: scale(0.97);
+}
+
+button svg,
+a svg,
+[role="button"] svg {
+  transition: transform 0.25s var(--ease-spring);
+}
+
+button:hover svg,
+a:hover svg,
+[role="button"]:hover svg {
+  transform: scale(1.1);
+}
+
+button:active svg,
+a:active svg,
+[role="button"]:active svg {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a,
+  [role="button"],
+  button svg,
+  a svg,
+  [role="button"] svg {
+    transition: none;
+  }
+  button:active,
+  [role="button"]:active,
+  button:hover svg,
+  a:hover svg,
+  [role="button"]:hover svg,
+  button:active svg,
+  a:active svg,
+  [role="button"]:active svg {
+    transform: none;
+  }
+}
+
+/* === Smooth Scroll, Card Hover Lift & Input Focus Ring === */
+html {
+  scroll-behavior: smooth;
+}
+
+[class*="card"]:not([class*="card-header"]):not([class*="card-body"]):not([class*="card-title"]):not([class*="card-footer"]),
+[data-slot="card"] {
+  transition:
+    transform 0.28s var(--ease-spring, cubic-bezier(0.32, 0.72, 0, 1)),
+    box-shadow 0.28s var(--ease-spring, cubic-bezier(0.32, 0.72, 0, 1)),
+    border-color 0.2s ease;
+}
+
+[class*="card"]:not([class*="card-header"]):not([class*="card-body"]):not([class*="card-title"]):not([class*="card-footer"]):hover,
+[data-slot="card"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.14);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [class*="card"]:hover,
+  [data-slot="card"]:hover {
+    transform: none;
+  }
+}
