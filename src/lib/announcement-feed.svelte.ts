@@ -6,10 +6,27 @@ export class AnnouncementFeed {
   loaded = $state(false);
   unavailable = $state(false);
   isOpen = false;
-  private dismissed = new Set<string>();
+  private dismissed = this.loadDismissed();
   private stopped = false;
   private controller: AbortController | null = null;
   private initialized = false;
+  private loadDismissed(): Set<string> {
+    if (typeof sessionStorage === "undefined") return new Set();
+    try {
+      const raw = sessionStorage.getItem("announcement_dismissed");
+      return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      return new Set();
+    }
+  }
+  private saveDismissed() {
+    if (typeof sessionStorage === "undefined") return;
+    try {
+      sessionStorage.setItem("announcement_dismissed", JSON.stringify([...this.dismissed]));
+    } catch {
+      // ignore storage errors
+    }
+  }
   constructor(
     private fallback: PublicAnnouncement | null,
     private onUnread: (unseen: boolean) => void,
@@ -87,12 +104,14 @@ export class AnnouncementFeed {
       this.dismissed.add(this.key(item));
       this.recordRead(item);
     }
+    this.saveDismissed();
     this.isOpen = false;
   }
   nextUnread() {
     if (this.selected) {
       this.dismissed.add(this.key(this.selected));
       this.recordRead(this.selected);
+      this.saveDismissed();
     }
     this.isOpen = false;
     const next = this.items.find((item) => !this.dismissed.has(this.key(item)));

@@ -42,7 +42,7 @@
     <Dialog.Footer class="flex-col gap-3 sm:flex-col">
       {#if feed.items.length > 1}<div class="flex items-center justify-between gap-3"><Button variant="outline" class="min-h-11 min-w-11" aria-label="ประกาศก่อนหน้า" onclick={() => feed.select(-1)}><ChevronLeft /></Button><p class="text-xs text-muted-foreground">ประกาศ {feed.items.findIndex(item => item.id === feed.selected?.id) + 1} / {feed.items.length}</p><Button variant="outline" class="min-h-11 min-w-11" aria-label="ประกาศถัดไป" onclick={() => feed.select(1)}><ChevronRight /></Button></div>{/if}
       <Button type="button" variant="secondary" onclick={feed.selected ? acknowledge : dismiss} class="min-h-11 w-full">{feed.selected ? 'รับทราบ' : 'ปิด'}</Button>
-      <p class="text-center text-xs leading-relaxed text-muted-foreground">ประกาศจะแสดงอีกครั้งเมื่อเปิดหรือรีโหลดเว็บ</p>
+      <p class="text-center text-xs leading-relaxed text-muted-foreground">ประกาศจะแสดงอีกครั้งเมื่อปิดแล้วเปิดเว็บใหม่</p>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
