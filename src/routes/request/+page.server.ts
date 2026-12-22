@@ -35,6 +35,7 @@ function asInt(v: FormDataEntryValue | null, fallback: number): number {
 
 export const load: PageServerLoad = async ({ url, locals }) => {
   if (!locals.user) throw redirect(303, "/login");
+  if (locals.user.hasInvalidRole) throw redirect(303, "/");
 
   const editId = url.searchParams.get("edit");
   let editRecord: LeaseInstance | null = null;

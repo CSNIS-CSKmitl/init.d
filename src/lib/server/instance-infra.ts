@@ -63,7 +63,9 @@ export async function attachInfraToInstances(
         ? pb
         : await adminPb();
     const filter = ids
-      .map((id) => `instance = "${id}" || instance_ref = "${id}"`)
+      .map((id) =>
+        targetPb.filter("instance = {:id} || instance_ref = {:id}", { id }),
+      )
       .join(" || ");
     const infraList = await targetPb
       .collection("instance_infra")
@@ -95,7 +97,9 @@ export async function getInfraRecord(
     return await pb
       .collection("instance_infra")
       .getFirstListItem<InstanceInfraRecord>(
-        `instance = "${instanceId}" || instance_ref = "${instanceId}"`,
+        pb.filter("instance = {:id} || instance_ref = {:id}", {
+          id: instanceId,
+        }),
       );
   } catch {
     try {
@@ -103,7 +107,9 @@ export async function getInfraRecord(
       return await admin
         .collection("instance_infra")
         .getFirstListItem<InstanceInfraRecord>(
-          `instance = "${instanceId}" || instance_ref = "${instanceId}"`,
+          admin.filter("instance = {:id} || instance_ref = {:id}", {
+            id: instanceId,
+          }),
         );
     } catch {
       return null;

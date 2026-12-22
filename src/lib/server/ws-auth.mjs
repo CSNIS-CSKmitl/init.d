@@ -3,7 +3,7 @@ import {
   consoleGrantInstanceId,
   verifyConsoleGrant,
 } from "./console-grant.mjs";
-import { isAppAdmin } from "../role.mjs";
+import { hasInvalidRoleConfiguration, isAppAdmin } from "../role.mjs";
 import { resolveClientIp } from "./client-ip.mjs";
 
 /** @param {import('node:http').IncomingMessage} request @param {string | undefined} expectedOrigin */
@@ -52,6 +52,7 @@ export async function authenticateSocket(request, pocketbaseUrl) {
     const user = await pb
       .collection("users")
       .getOne(refreshed.record.id, { expand: "user_type" });
+    if (hasInvalidRoleConfiguration(user)) return null;
     return {
       pb,
       userId: user.id,
@@ -65,15 +66,19 @@ export async function authenticateSocket(request, pocketbaseUrl) {
 
 /** @param {NonNullable<Awaited<ReturnType<typeof authenticateSocket>>>} auth @param {string | null} instanceId */
 export async function authorizedInstance(auth, instanceId) {
-  if (typeof instanceId !== "string" || !instanceId) return null;
+  if (typeof instanceId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(instanceId)) return null;
   try {
     const item = await auth.pb.collection("instances").getOne(instanceId);
     try {
+      const filterExpr =
+        typeof auth.pb.filter === "function"
+          ? auth.pb.filter("instance = {:id} || instance_ref = {:id}", {
+              id: instanceId,
+            })
+          : `instance = "${instanceId}" || instance_ref = "${instanceId}"`;
       const infra = await auth.pb
         .collection("instance_infra")
-        .getFirstListItem(
-          `instance = "${instanceId}" || instance_ref = "${instanceId}"`,
-        );
+        .getFirstListItem(filterExpr);
       if (infra) {
         item.vmid = infra.vmid || item.vmid;
         item.node = infra.node || item.node;

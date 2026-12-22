@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import { fly } from 'svelte/transition';
 	import favicon from '#lib/assets/favicon.svg';
-	import { Navbar, WhatsNewDialog, AnnouncementCenter } from '#lib/components/layout';
+	import { Navbar, WhatsNewDialog, AnnouncementCenter, InvalidRolePage } from '#lib/components/layout';
 	import { LegalConsent } from '#lib/components/legal';
 	import { ModeWatcher } from 'mode-watcher';
 	import { toasts, dismissToast, toast } from '#lib/toast';
@@ -20,7 +20,9 @@
 	let announcementOpen = $state(false);
 	let showUpdates = $state(false);
 	let legalAccepted = $state(false);
-	let isLegalPage = $derived(['/privacy', '/terms'].includes(page.url.pathname.replace(/\/$/, '')));
+	let cleanPath = $derived(page.url.pathname.replace(/\/$/, '') || '/');
+	let isLegalPage = $derived(['/privacy', '/terms'].includes(cleanPath));
+	let isInvalidRole = $derived(Boolean(data.user?.hasInvalidRole && !isLegalPage && cleanPath !== '/login'));
 
 	$effect(() => {
 		if (isLegalPage || !data.user?.id) {
@@ -73,23 +75,29 @@
 		"
 	></div>
 
-	<Navbar onAnnouncement={() => (announcementOpen = true)} />
-	{#if legalAccepted && (!isLegalPage || announcementOpen)}
-		<AnnouncementCenter
-			userId={data.user?.id ?? null}
-			bind:open={announcementOpen}
-			onInitialCheck={(unseen) => (showUpdates = !unseen)}
-		/>
-		{#if legalAccepted && !isLegalPage && showUpdates && !announcementOpen}
-			<WhatsNewDialog userId={data.user?.id ?? null} />
+	{#if !isInvalidRole}
+		<Navbar onAnnouncement={() => (announcementOpen = true)} />
+		{#if legalAccepted && (!isLegalPage || announcementOpen)}
+			<AnnouncementCenter
+				userId={data.user?.id ?? null}
+				bind:open={announcementOpen}
+				onInitialCheck={(unseen) => (showUpdates = !unseen)}
+			/>
+			{#if legalAccepted && !isLegalPage && showUpdates && !announcementOpen}
+				<WhatsNewDialog userId={data.user?.id ?? null} />
+			{/if}
 		{/if}
 	{/if}
 	<main class="relative mx-auto w-full max-w-[1400px] min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-10">
-		{#key page.url.pathname}
-			<div class="animate-page-enter">
-				{@render children()}
-			</div>
-		{/key}
+		{#if isInvalidRole}
+			<InvalidRolePage email={data.user?.email ?? ''} roles={data.user?.roles ?? []} />
+		{:else}
+			{#key page.url.pathname}
+				<div class="animate-page-enter">
+					{@render children()}
+				</div>
+			{/key}
+		{/if}
 	</main>
 	<footer class="relative border-t border-border px-6 py-3 text-center text-[11px] text-muted-foreground">
 		<span>© {new Date().getFullYear()} · <a href="https://github.com/techasit5415" target="_blank" rel="noopener noreferrer" class="hover:text-foreground hover:underline">Techasit Vanitpattarakul</a>

@@ -20,6 +20,7 @@ import {
 
 export const load: PageServerLoad = async ({ locals }) => {
   if (!locals.user) throw redirect(303, "/login");
+  if (locals.user.hasInvalidRole) throw redirect(303, "/");
 
   const email = locals.user.email;
 

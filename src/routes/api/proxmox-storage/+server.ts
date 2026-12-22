@@ -24,6 +24,14 @@ export const GET: RequestHandler = async (event) => {
       return json({ nodes });
     }
 
+    if (!/^[a-zA-Z0-9-]+$/.test(nodeParam)) {
+      return jsonErrorResponse(event, {
+        status: 400,
+        code: "INVALID_NODE",
+        message: "Invalid node parameter.",
+      });
+    }
+
     // Otherwise fetch storage info for the specified node
     const result = await getProxmoxNodeStorage(nodeParam);
 

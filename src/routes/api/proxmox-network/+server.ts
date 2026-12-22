@@ -20,11 +20,11 @@ export const GET: RequestHandler = async (event) => {
   const vmidParam = url.searchParams.get("vmid")?.trim();
   const typeParam = url.searchParams.get("type")?.trim();
 
-  if (!nodeParam) {
+  if (!nodeParam || !/^[a-zA-Z0-9-]+$/.test(nodeParam)) {
     return jsonErrorResponse(event, {
       status: 400,
-      code: "MISSING_NODE",
-      message: "Missing node parameter.",
+      code: "INVALID_NODE",
+      message: "Missing or invalid node parameter.",
     });
   }
 

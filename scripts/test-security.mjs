@@ -14,9 +14,12 @@ import {
   verifyConsoleGrant,
 } from "../src/lib/server/console-grant.mjs";
 
-test("only the admin role is an application admin", () => {
-  assert.equal(isAppAdmin("admin"), true);
-  assert.equal(isAppAdmin("superadmin"), false);
+test("admin roles require valid base role and reject standalone non-base roles", () => {
+  assert.equal(isAppAdmin("admin"), false);
+  assert.equal(isAppAdmin(["admin", "students"]), true);
+  assert.equal(isAppAdmin("superadmin"), true);
+  assert.equal(isAppAdmin("head"), false);
+  assert.equal(isAppAdmin(["head", "teachers"]), true);
   assert.equal(isAppAdmin("staff"), false);
 });
 

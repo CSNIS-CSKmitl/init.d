@@ -58,12 +58,12 @@
 			// router state and can miss the new auth.
 			window.location.assign("/");
 		} catch (e: unknown) {
-			pb?.authStore.clear();
 			oauthError =
 				(e as { message?: string })?.message ??
 				"KMITL IAM sign-in failed. Please try again.";
 			toast.error(oauthError);
 		} finally {
+			pb?.authStore.clear();
 			oauthLoading = false;
 		}
 	}

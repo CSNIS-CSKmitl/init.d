@@ -25,11 +25,14 @@ async function updateInfraSafely(
     if (typeof pb.collection !== "function") return;
     const coll = pb.collection("instance_infra");
     if (!coll || typeof coll.getFirstListItem !== "function") return;
-    const existing = await coll
-      .getFirstListItem(
-        `instance = "${instanceId}" || instance_ref = "${instanceId}"`,
-      )
-      .catch(() => null);
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(instanceId)) return;
+    const filterExpr =
+      typeof pb.filter === "function"
+        ? pb.filter("instance = {:id} || instance_ref = {:id}", {
+            id: instanceId,
+          })
+        : `instance = "${instanceId}" || instance_ref = "${instanceId}"`;
+    const existing = await coll.getFirstListItem(filterExpr).catch(() => null);
     if (existing && (existing as any).id) {
       await coll.update((existing as any).id, patch);
     } else if (typeof coll.create === "function") {

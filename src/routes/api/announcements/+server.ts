@@ -33,7 +33,35 @@ export const GET: RequestHandler = async (event) => {
   }
 };
 
+const readRateLimit = new Map<string, { count: number; resetAt: number }>();
+function checkReadRateLimit(key: string): boolean {
+  const now = Date.now();
+  const entry = readRateLimit.get(key);
+  if (!entry || now > entry.resetAt) {
+    if (readRateLimit.size > 5000) {
+      for (const [k, v] of readRateLimit) {
+        if (now > v.resetAt) readRateLimit.delete(k);
+      }
+    }
+    readRateLimit.set(key, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= 30) return false;
+  entry.count += 1;
+  return true;
+}
+
 export const POST: RequestHandler = async (event) => {
+  let ip = "127.0.0.1";
+  try {
+    ip = event.getClientAddress();
+  } catch (cause) {
+    console.warn("[announcements] Could not resolve client IP:", cause instanceof Error ? cause.message : cause);
+  }
+  if (!checkReadRateLimit(event.locals.user?.id || ip)) {
+    return json({ ok: false, recorded: false }, { status: 429 });
+  }
+
   let payload: Record<string, unknown> = {};
   try {
     payload = (await event.request.json()) as Record<string, unknown>;
@@ -59,12 +87,6 @@ export const POST: RequestHandler = async (event) => {
   }
 
   const user = event.locals.user?.id || undefined;
-  let ip = "127.0.0.1";
-  try {
-    ip = event.getClientAddress();
-  } catch (cause) {
-    console.warn("[announcements] Could not resolve client IP:", cause instanceof Error ? cause.message : cause);
-  }
   const viewer_hash = createHash("sha256")
     .update(
       `${user || ip}:${event.request.headers.get("user-agent") || "unknown"}`,

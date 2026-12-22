@@ -3,11 +3,14 @@ async function updateInfraIpSafely(pb: any, recordId: string, ip: string) {
     if (!pb || typeof pb.collection !== "function") return;
     const coll = pb.collection("instance_infra");
     if (!coll || typeof coll.getFirstListItem !== "function") return;
-    const existing = await coll
-      .getFirstListItem(
-        `instance = "${recordId}" || instance_ref = "${recordId}"`,
-      )
-      .catch(() => null);
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(recordId)) return;
+    const filterExpr =
+      typeof pb.filter === "function"
+        ? pb.filter("instance = {:id} || instance_ref = {:id}", {
+            id: recordId,
+          })
+        : `instance = "${recordId}" || instance_ref = "${recordId}"`;
+    const existing = await coll.getFirstListItem(filterExpr).catch(() => null);
     if (existing && (existing as any).id) {
       await coll.update((existing as any).id, { ip });
     } else if (typeof coll.create === "function") {

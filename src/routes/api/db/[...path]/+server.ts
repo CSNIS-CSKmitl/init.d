@@ -4,6 +4,32 @@ import type { RequestHandler } from "./$types";
 
 export const trailingSlash = "ignore";
 
+function normalizeSubPath(pathname: string): string | null {
+  let decoded = pathname.replace(/^\/api\/db/, "") || "/";
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    return null;
+  }
+  if (decoded.includes("\0") || decoded.includes("\\")) return null;
+  const segments = decoded.split("/");
+  const normalized: string[] = [];
+  for (const seg of segments) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") return null;
+    normalized.push(seg);
+  }
+  return "/" + normalized.join("/");
+}
+
+const ALLOWED_PROXY_PATHS = new Set([
+  "/api/realtime",
+  "/api/oauth2-redirect",
+  "/api/collections/users/auth-methods",
+  "/api/collections/users/auth-with-oauth2",
+  "/api/collections/users/auth-refresh",
+]);
+
 export const fallback: RequestHandler = async (event) => {
   const { request, fetch } = event;
   const pbUrl = env.POCKETBASE_URL;
@@ -18,24 +44,9 @@ export const fallback: RequestHandler = async (event) => {
   }
 
   const url = new URL(request.url);
-  // Match the subpath after /api/db
-  let subPath = (url.pathname.replace(/^\/api\/db/, "") || "/").replace(/\/{2,}/g, "/");
-  if (
-    subPath === "/api/collections" ||
-    subPath.startsWith("/api/collections/_superusers") ||
-    subPath.startsWith("/api/_superusers") ||
-    subPath.startsWith("/api/admins") ||
-    subPath.startsWith("/api/settings") ||
-    subPath.startsWith("/api/backups") ||
-    subPath.startsWith("/api/crons") ||
-    subPath.startsWith("/api/filesystem") ||
-    subPath.startsWith("/api/logs")
-  ) {
+  const subPath = normalizeSubPath(url.pathname);
+  if (!subPath || !ALLOWED_PROXY_PATHS.has(subPath)) {
     return new Response(null, { status: 404 });
-  }
-  // PocketBase admin/oauth redirect strictly requires trailing slash for /_/
-  if (subPath === "/_") {
-    subPath = "/_/";
   }
 
   const targetUrl = `${pbUrl.replace(/\/+$/, "")}${subPath}${url.search}`;
@@ -45,6 +56,7 @@ export const fallback: RequestHandler = async (event) => {
     if (
       ![
         "host",
+        "cookie",
         "accept-encoding",
         "content-length",
         "connection",
@@ -56,9 +68,12 @@ export const fallback: RequestHandler = async (event) => {
   }
 
   try {
-    const body = request.body ? request.body : undefined;
+    const body =
+      request.method !== "GET" && request.method !== "HEAD" && request.body
+        ? request.body
+        : undefined;
 
-    let upstream = await fetch(targetUrl, {
+    const upstream = await fetch(targetUrl, {
       method: request.method,
       headers,
       body,
@@ -67,28 +82,17 @@ export const fallback: RequestHandler = async (event) => {
       duplex: body ? "half" : undefined,
     });
 
-    // If PocketBase tries to redirect /_ to /_/, follow it internally to prevent redirect loops
-    if ([301, 302, 307, 308].includes(upstream.status)) {
-      const loc = upstream.headers.get("location");
-      if (loc === "/_/" || loc === "/_" || loc?.endsWith("/_/")) {
-        upstream = await fetch(`${pbUrl.replace(/\/+$/, "")}/_/${url.search}`, {
-          method: "GET",
-          headers,
-        });
-      }
-    }
-
     const responseHeaders = new Headers(upstream.headers);
     for (const key of [
       "content-encoding",
       "content-length",
       "connection",
       "transfer-encoding",
+      "set-cookie",
     ]) {
       responseHeaders.delete(key);
     }
 
-    // Rewrite Location header if PocketBase issues a redirect anywhere else
     const location = responseHeaders.get("location");
     if (location) {
       const cleanPb = pbUrl.replace(/\/+$/, "");

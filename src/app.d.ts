@@ -20,6 +20,7 @@ declare global {
         role: "admin" | "user";
         roles?: string[];
         isAdmin?: boolean;
+        hasInvalidRole?: boolean;
       } | null;
     }
     interface PageData {

@@ -19,11 +19,9 @@ const ROLE_MAP: Record<string, string> = {
   students: "000000000000001",
   teacher: "000000000000002",
   teachers: "000000000000002",
-  staff: "000000000000002",
   guest: "000000000000003",
   guests: "000000000000003",
-  reporter: "000000000000010",
-  csnis_member: "000000000000011",
+  staff: "000000000000004",
 };
 
 async function fetchOidcUserInfo(
