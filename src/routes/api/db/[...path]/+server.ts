@@ -30,8 +30,67 @@ const ALLOWED_PROXY_PATHS = new Set([
   "/api/collections/users/auth-refresh",
 ]);
 
+const OAUTH2_REDIRECT_HTML = `<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>การเข้าสู่ระบบ — CS KMITL</title>
+<style>
+  :root { color-scheme: light dark; font-family: "IBM Plex Sans Thai", system-ui, -apple-system, sans-serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8fafc; color: #0f172a; padding: 24px; }
+  .card { max-width: 360px; width: 100%; padding: 24px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; text-align: center; }
+  h1 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+  p { margin: 0 0 16px; font-size: 14px; color: #475569; line-height: 1.5; }
+  button { padding: 8px 16px; border: 1px solid #cbd5e1; border-radius: 6px; background: #0f172a; color: #ffffff; font: inherit; font-size: 14px; cursor: pointer; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #09090b; color: #f4f4f5; }
+    .card { background: #18181b; border-color: #27272a; }
+    p { color: #a1a1aa; }
+    button { background: #f4f4f5; color: #09090b; border-color: #3f3f46; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">กำลังดำเนินการ…</h1>
+  <p id="message">กรุณารอสักครู่</p>
+  <button type="button" onclick="window.close()">ปิดหน้าต่าง</button>
+</div>
+<script>
+  const hash = window.location.hash || '';
+  const title = document.getElementById('title');
+  const message = document.getElementById('message');
+  if (hash.includes('oauth2-redirect-failure')) {
+    title.textContent = 'เข้าสู่ระบบไม่สำเร็จ';
+    message.textContent = 'กรุณาปิดหน้าต่างนี้แล้วลองใหม่อีกครั้ง';
+  } else if (hash.includes('oauth2-redirect-success')) {
+    title.textContent = 'เข้าสู่ระบบสำเร็จ';
+    message.textContent = 'คุณสามารถปิดหน้าต่างนี้ได้ หากหน้าต่างไม่ปิดอัตโนมัติ';
+    try { window.close(); } catch {}
+  } else {
+    title.textContent = 'เสร็จสิ้น';
+    message.textContent = 'หน้าต่างนี้ใช้สำหรับยืนยันตัวตน คุณสามารถปิดหน้าต่างนี้ได้';
+  }
+</script>
+</body>
+</html>`;
+
 export const fallback: RequestHandler = async (event) => {
   const { request, fetch } = event;
+  const url = new URL(request.url);
+  const subPath = normalizeSubPath(url.pathname);
+  if (request.method === "GET" && (subPath === "/_" || subPath === "/_/")) {
+    return new Response(OAUTH2_REDIRECT_HTML, {
+      status: 200,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  }
+
   const pbUrl = env.POCKETBASE_URL;
   if (!pbUrl) {
     return jsonErrorResponse(event, {
@@ -43,8 +102,6 @@ export const fallback: RequestHandler = async (event) => {
     });
   }
 
-  const url = new URL(request.url);
-  const subPath = normalizeSubPath(url.pathname);
   if (!subPath || !ALLOWED_PROXY_PATHS.has(subPath)) {
     return new Response(null, { status: 404 });
   }

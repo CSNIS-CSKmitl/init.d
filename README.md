@@ -113,7 +113,7 @@ node --test scripts/test-instance-lifecycle.mjs scripts/test-admin-instances.mjs
 
 หน้า Login ใช้ PocketBase `oidc` โดยตรงและยังไม่ได้ขอ IAM scope เพิ่ม โค้ด PocketBase auth hook สำหรับตรวจสาขาอยู่ใน `pb_hooks/` แต่ยังไม่ยืนยันว่าติดตั้งบนเซิร์ฟเวอร์ PocketBase จึงยังถือว่าเงื่อนไข Computer Science ไม่ถูกบังคับที่ฐานข้อมูล รายละเอียดการตั้ง scope, การตรวจ claim และขั้นตอนเปิดใช้ hook อยู่ใน [คู่มือส่งต่อ](https://github.com/CSNIS-CSKmitl/Docs/blob/main/Projects/init-d/docs/HANDOVER_TH.md#oauth2-ของ-pocketbase-และ-iam-scopes)
 
-Production server จะ normalize OAuth callback ที่มี duplicate slash (`//#/auth/oauth2-redirect-success`) กลับเป็น root route ก่อนส่งให้ SvelteKit เพื่อไม่ให้ popup แสดง 404
+Production server จะ normalize OAuth callback ที่มี duplicate slash (`//#/auth/oauth2-redirect-success`) กลับเป็น root route ก่อนส่งให้ SvelteKit และ `GET /api/db/_` รวมถึง `/api/db/_/` จะคืนหน้า HTML แบบ self-contained ที่เช็ค `window.location.hash` เพื่อสั่ง `window.close()` อัตโนมัติเมื่อ OAuth2 สำเร็จ โดยไม่ proxy ไปหน้า PocketBase Admin UI
 
 ## ฐานข้อมูลและการจัดเก็บข้อมูล (Database Architecture)
 
